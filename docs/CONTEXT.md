@@ -5,7 +5,7 @@
 **Selected model:** YOLO11n @ 800 (`yolo11n_800`)  
 **Headline:** val mAP@0.5 **0.534** · test mAP@0.5 **0.530** · conf lock **0.05** (val only)
 
-**Repo:** https://github.com/SawantTej2912/road-damage-detection  
+**Repo:** https://github.com/SawantTej2912/road_damage_detection  
 **Author:** Tejas Sawant  
 
 

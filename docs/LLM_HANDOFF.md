@@ -1,7 +1,7 @@
 # LLM / Claude handoff — Road Damage Detection (DATA 255)
 
 **Date:** 2026-12-12  
-**Repo:** https://github.com/SawantTej2912/road-damage-detection  
+**Repo:** https://github.com/SawantTej2912/road_damage_detection  
 **Do not invent metrics. Do not cite fixture results as official RDD2022 performance.**
 
 ---

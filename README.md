@@ -48,7 +48,7 @@ Do not redistribute the raw archive beyond the dataset license. Keep data under 
 ## Quick start
 
 ```bash
-git clone https://github.com/SawantTej2912/road-damage-detection.git
+git clone https://github.com/SawantTej2912/road_damage_detection.git
 cd road-damage-detection
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
