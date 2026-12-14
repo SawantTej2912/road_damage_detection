@@ -1,0 +1,82 @@
+# Road Damage Detection with Lightweight YOLO
+
+Detect cracks and potholes on the official **RDD2022** dataset using small YOLO detectors, with a strict **validation-only** model selection rule and a **one-shot frozen test** evaluation.
+
+**Author:** Tejas Sawant  
+**Stack:** Python, PyTorch, Ultralytics YOLO, Streamlit, Kaggle T4
+
+---
+
+## Highlights
+
+| Item | Result |
+|------|--------|
+| Selected model | YOLO11n @ 800 px |
+| Validation mAP@0.5 | **0.534** |
+| Frozen test mAP@0.5 | **0.530** |
+| Confidence (locked on val) | **0.05** |
+| Params / GFLOPs | 2.61M / 6.57 |
+| T4 GPU latency (frozen eval) | **9.91 ms** |
+
+**Research question:** From a nano YOLO control, which single change helps most for the extra cost — a P2 head, neck attention, or 800 px input?
+
+**Answer under this protocol:** raising input resolution to 800 px. P2 and attention did not beat the YOLO11n@640 control. The combined P2+attention run was cancelled (no artifacts).
+
+---
+
+## What’s in this repo
+
+- Official RDD2022 VOC → YOLO conversion, grouped 70/15/15 split, pHash leakage checks
+- YOLOv8n / YOLO11n baselines and Week 5 single-factor ablations
+- Frozen evaluation script + Streamlit demo (`./run_demo.sh`)
+- Presentation figures, report LaTeX (`report/`), and result tables
+
+Raw images and large checkpoints are **not** committed. Download RDD2022 yourself (see below).
+
+---
+
+## Dataset
+
+- Source: [RDD2022 / CRDDC](https://github.com/sekilab/RoadDamageDetector) · Figshare [10.6084/m9.figshare.21431547](https://doi.org/10.6084/m9.figshare.21431547)
+- Classes: D00, D10, D20, D40 (China_Drone excluded)
+- Split: `grouped_70_15_15_seed6845` → 25,355 / 5,163 / 5,018 (train / val / test)
+
+Do not redistribute the raw archive beyond the dataset license. Keep data under `data/raw/` and `data/processed/` (gitignored).
+
+---
+
+## Quick start
+
+```bash
+git clone https://github.com/SawantTej2912/road-damage-detection.git
+cd road-damage-detection
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+# After placing RDD2022 under data/raw (or setting RDD2022_ROOT):
+# bash scripts/run_official_dataset_pipeline.sh
+
+# Local demo (uses packaged metrics / optional checkpoint path):
+./run_demo.sh
+```
+
+More detail: `docs/final_official_results.md`, `docs/week5_model_selection_decision.md`, `configs/final_evaluation_official.yaml`.
+
+---
+
+## Protocol (short)
+
+1. Train / ablate with shared settings (50 epochs, seed 0, Kaggle T4 for official runs).
+2. Pick the best model on **validation mAP@0.5 only**.
+3. Lock confidence on validation (0.05).
+4. Evaluate the internal **test** split once — no test-driven tuning.
+
+Limitations called out in the report: single seed, shortened epoch budget vs. an earlier 100-epoch plan, no country-held-out OOD protocol, no bootstrap CIs / CPU-ONNX latency, not a deployment-ready system.
+
+---
+
+## License / attribution
+
+Code in this repository is provided for portfolio and educational use.  
+RDD2022 remains under its own Figshare / CRDDC terms (CC BY 4.0 on the Figshare record).  
+YOLO training uses the [Ultralytics](https://docs.ultralytics.com/) stack.
