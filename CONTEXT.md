@@ -173,6 +173,14 @@ Raw RDD2022 images and `*.pt` weights are **gitignored**. Download data separate
 
 ---
 
+## 8. Combined follow-up (portfolio)
+
+Re-running cancelled experiment **`combined_800`** (P2 + attention @ 800, seed 0, 50 epochs, batch 8) on Kaggle T4.
+
+- Kernel: https://www.kaggle.com/code/tejassawant291201/rdd2022-w5-combined-800
+- Script: `kaggle/rdd2022-w5-combined-800.py`
+- Status: launched 2026-12-14 — check Kaggle for RUNNING/COMPLETE; pull `metrics.json` when done
+
 ## 8. Quick commands
 
 ```bash

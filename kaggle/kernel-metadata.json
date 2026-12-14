@@ -1,0 +1,16 @@
+{
+  "id": "tejassawant291201/rdd2022-w5-combined-800",
+  "title": "rdd2022-w5-combined-800",
+  "code_file": "rdd2022-w5-combined-800.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "keywords": [],
+  "dataset_sources": [],
+  "kernel_sources": [],
+  "competition_sources": [],
+  "model_sources": []
+}
