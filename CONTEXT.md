@@ -1,132 +1,186 @@
-# Project context — road damage detection (portfolio)
+# CONTEXT — Road Damage Detection (portfolio)
 
-**Last updated:** 2026-12-14  
 **Author:** Tejas Sawant  
 **Repo:** https://github.com/SawantTej2912/road_damage_detection  
+**Last updated:** 2026-12-14  
 
-**Selected model:** YOLO11n @ 800 (`yolo11n_800`)  
-**Headline:** val mAP@0.5 **0.534** · frozen test mAP@0.5 **0.530** · conf lock **0.05** (validation only)
-
-Authoritative write-ups: `docs/final_official_results.md`, `docs/week5_model_selection_decision.md`, `docs/official_progress_report.md`.  
-Do **not** invent metrics. Do **not** cite synthetic-fixture `figures/final/` / `tables/final/` as RDD2022 performance. Always label **Validation** vs **Test**.
+This is the **only** project context file. Use it as the full story from data setup through frozen test and portfolio packaging.
 
 ---
 
-## 1. Goal
+## 0. One-screen summary
 
-Detect four road-damage classes in multi-country roadway images with a lightweight YOLO detector suitable for modest GPUs (Kaggle T4):
+| Item | Value |
+|------|--------|
+| Task | Detect D00 / D10 / D20 / D40 on official **RDD2022** |
+| Research question | From YOLO11n, which single change helps most per cost: **P2 head**, **neck attention**, or **800 px input**? |
+| Answer | **800 px** (val mAP@0.5 **0.534**). P2 and attention lost to the control. Combined P2+attention **cancelled** (no artifacts). |
+| Frozen test | **0.530** mAP@0.5 after validation-only selection |
+| Conf lock | **0.05** (chosen on validation; never tuned on test) |
+| Efficiency | 2.61M params · 6.57 GFLOPs · **9.91 ms** T4 (frozen eval) |
+| Weak class | **D40** potholes |
+| Do not claim | Multi-seed, country-held-out OOD, bootstrap CIs, CPU/ONNX, deployment readiness |
 
-| Class id | Label | Meaning |
-|---:|---|---|
+---
+
+## 1. Goal and classes
+
+Build a **lightweight** detector that fits a Kaggle **Tesla T4**, with a fair protocol: shared splits, validation-only selection, one-shot test.
+
+| Id | Label | Meaning |
+|---:|-------|---------|
 | 0 | D00 | Longitudinal crack |
 | 1 | D10 | Transverse crack |
 | 2 | D20 | Alligator crack |
-| 3 | D40 | Pothole (rarest / weakest class) |
+| 3 | D40 | Pothole |
 
-**Data:** official RDD2022 (CRDDC2022), not the synthetic fixture.  
-**Research question (single-factor):** From YOLO11n, which change best improves accuracy per cost — P2 head, neck attention, or 800 px input? → **800 px won**; P2 and attention did not help.
-
----
-
-## 2. Status
-
-| Area | Status | Notes |
-|---|---|---|
-| Official dataset pipeline | Done | VOC→YOLO, grouped split, pHash purge, leakage PASSED |
-| YOLOv8n @640 baseline | Done | val mAP@0.5 = 0.516 |
-| YOLO11n @640 baseline | Done | val mAP@0.5 = 0.524 (control) |
-| Ablations (P2 / attn / 800) | Done | **800 selected**; P2/attn worse |
-| Combined @800 | Cancelled | No artifacts |
-| Model selection lock | Done | validation-only |
-| Conf lock + frozen test | Done | conf **0.05**; test mAP@0.5 **0.530** |
-| Error / country sample | Done | 2k-image audits (not full census / not OOD) |
-| Streamlit demo | Ready | `./run_demo.sh` |
-| Presentation + report | Ready | `presentation/`, `report/report.tex` |
-
-**Optional follow-ups (not required for this snapshot):** multi-seed runs, combined@800 retrain, full country census, baseline test re-eval.
+**Data source:** official RDD2022 / CRDDC (Figshare). Not the synthetic fixture under `data/fixture/` (fixture = unit tests only; never cite fixture metrics as RDD performance).
 
 ---
 
-## 3. Dataset snapshot
+## 2. Timeline (start → end)
 
-| Item | Value |
-|---|---|
-| Modeling images | 35,984 (China_Drone excluded) |
-| Boxes | 51,938 · negatives ~39% |
-| Countries | 6 road-level folders |
-| Split | `grouped_70_15_15_seed6845` |
-| Train / Val / Test | 25,355 / 5,163 / 5,018 |
-| Leakage | PASSED |
-| `dataset_hash` | `a9bad058971ade44` |
+### Phase A — Data pipeline
+1. Download official RDD2022 (Figshare fallback when S3 403’d).  
+2. Audit countries, boxes, unsupported labels, duplicates.  
+3. Exclude **China_Drone** (aerial view ≠ road-level).  
+4. VOC XML → YOLO labels; keep **negatives** (empty label files).  
+5. Grouped **70/15/15** split `grouped_70_15_15_seed6845` with MD5 + pHash leakage control.  
+6. Leakage report: **PASSED** (`dataset_hash` `a9bad058971ade44`).
+
+**Modeling set:** 35,984 images · 51,938 boxes · ~39% negatives · 6 countries.  
+**Split sizes:** 25,355 train / 5,163 val / 5,018 test.
+
+### Phase B — Baselines (matched recipe)
+- **YOLOv8n @640** → val mAP@0.5 **0.516**  
+- **YOLO11n @640** → val mAP@0.5 **0.524** (control)  
+
+Recipe (official runs): Ultralytics, COCO-pretrained, AMP, T4, **50 epochs**, seed **0**, patience ~20, batch 16–32. Checkpoint = best **val** mAP@0.5.
+
+### Phase C — Single-factor ablations (Week 5)
+| Experiment | Val mAP@0.5 | Notes |
+|------------|------------:|-------|
+| YOLO11n + P2 @640 | 0.503 | worse + costlier |
+| YOLO11n + attention @640 | 0.501 | worse + costlier |
+| **YOLO11n @800** | **0.534** | **SELECTED** |
+| Combined P2+attn @800 | — | Kaggle job cancelled |
+
+Selection rule: highest validation mAP@0.5 among completed seed-0 runs. **Test not used.**
+
+### Phase D — Freeze + conf lock + one-shot test
+1. Lock selected checkpoint: `yolo11n_800`.  
+2. Sweep confidence on **validation** → lock **0.05** (max F1, then precision).  
+   - YAML leftover `confidence_threshold: 0.25` is **not** the lock.  
+   - `conf_for_map: 0.001` is only for Ultralytics mAP computation.  
+3. Run internal test **once** → test mAP@0.5 **0.530**.  
+4. Package error sample + efficiency under official week-6 artifacts.
+
+### Phase E — Demo, report, portfolio
+- Streamlit demo: `./run_demo.sh`  
+- Deck: `presentation/DATA255_Week7_Road_Damage_Detection.pptx`  
+- Report: `report/report.tex` + `report/report_assets/`  
+- This repo is the **solo portfolio** publish of the completed project.
 
 ---
 
-## 4. Training recipe (matched comparison)
+## 3. Full result tables
 
-- Ultralytics YOLO, AMP, Kaggle **Tesla T4**
-- **50 epochs** · patience **20** · seed **0**
-- Batch **32** (ablations often **16** for VRAM)
-- imgsz **640** (baselines / P2 / attention) or **800** (selected)
-- Checkpoint = best **validation** mAP@0.5
-- Shortened vs an earlier 100-epoch plan — documented in reports
+### Validation comparison (seed 0)
 
----
+| Model | Size | mAP50 | mAP50:95 | Params (M) | D40 AP50 |
+|-------|-----:|------:|---------:|-----------:|---------:|
+| YOLOv8n | 640 | 0.516 | 0.265 | 3.00 | — |
+| YOLO11n | 640 | 0.524 | 0.268 | 2.62 | — |
+| YOLO11n + P2 | 640 | 0.503 | 0.258 | 2.67 | 0.395 |
+| YOLO11n + attention | 640 | 0.501 | 0.254 | 2.62 | 0.393 |
+| **YOLO11n** | **800** | **0.534** | **0.273** | **2.61** | **0.430** |
 
-## 5. Results
+### Frozen eval (selected YOLO11n@800, conf 0.05)
 
-### Selection (validation only)
-
-| Model | Val mAP@0.5 | Val mAP@0.5:0.95 | Params | T4 lat (ablation log) | Verdict |
-|---|---:|---:|---:|---:|---|
-| YOLOv8n @640 | 0.516 | 0.265 | ~3.0M | — | baseline |
-| YOLO11n @640 | 0.524 | 0.268 | 2.62M | 9.31 ms | control |
-| P2 @640 | 0.503 | 0.258 | 2.67M | 14.18 ms | worse |
-| Attention @640 | 0.501 | 0.254 | 2.62M | 12.03 ms | worse |
-| **YOLO11n @800** | **0.534** | **0.273** | **2.61M** | **10.57 ms** | **SELECTED** |
-| Combined @800 | — | — | — | — | cancelled |
-
-### Frozen final eval (selected)
-
-| Split | mAP@0.5 | mAP@0.5:0.95 | P | R | D40 AP50 |
-|---|---:|---:|---:|---:|---:|
-| Validation | 0.534 | 0.273 | 0.595 | 0.499 | 0.430 |
-| **Test** | **0.530** | **0.269** | **0.585** | **0.503** | **0.415** |
-
-- Conf locked on val: **0.05**
-- Val→test gap: **−0.004**
-- Official frozen-eval T4 latency: **9.91 ms** (Week 5 ablation log had 10.57 ms — different run)
+| Split | mAP50 | mAP50:95 | P | R | F1 | Small AP50 | D40 AP50 |
+|-------|------:|---------:|--:|--:|--:|-----------:|---------:|
+| Validation | 0.534 | 0.273 | 0.595 | 0.499 | 0.543 | 0.287 | 0.430 |
+| **Test** | **0.530** | 0.269 | 0.585 | 0.503 | 0.541 | 0.290 | 0.415 |
 
 ### Per-class AP@0.5 (selected)
 
 | Class | Val | Test |
-|---|---:|---:|
+|-------|----:|-----:|
 | D00 | 0.546 | 0.533 |
 | D10 | 0.506 | 0.527 |
 | D20 | 0.655 | 0.645 |
 | D40 | 0.430 | 0.415 |
 
----
+### Latency (do not mix)
 
-## 6. Key paths
+| Number | Meaning |
+|-------:|---------|
+| **9.91 ms** | Frozen Week-6 final-eval benchmark (official quote) |
+| **10.57 ms** | Week-5 ablation training-run timer (same model family, earlier log) |
 
-| Asset | Path |
-|---|---|
-| README | `README.md` |
-| Report LaTeX + figures | `report/` |
-| Deck | `presentation/DATA255_Week7_Road_Damage_Detection.pptx` |
-| Figure pack | `presentation/figures_official/` |
-| Final results | `docs/final_official_results.md` |
-| Demo | `./run_demo.sh` |
-| LLM resume | `docs/LLM_HANDOFF.md` |
+Hardware for official numbers: Kaggle T4 · 10 warmup + 50 timed GPU iters. Not end-to-end camera latency; no CPU/ONNX.
 
 ---
 
-## 7. Hard rules
+## 4. Error / country notes
 
-1. Official RDD2022 only for claimed performance — never fixture metrics.  
-2. Selection and confidence locking on **validation only**.  
-3. Held-out **test** evaluated **once**; no retuning after test.  
-4. Label every number as validation or test.  
-5. Do not invent cancelled / Pending results (especially combined@800).  
-6. Call out D40 weakness, single seed, and shortened epoch budget in limitations.  
-7. Do not claim country-held-out OOD, bootstrap CIs, CPU/ONNX latency, or deployment readiness.
+- Error audits use **2k-image samples** (val/test) at locked conf — not a replacement for full-split mAP.  
+- Common failures: small D40 / thin cracks (FN), textured pavement FPs at conf 0.05, multi-damage scenes.  
+- Country table is a **head-sample proxy**, not country-held-out OOD. Norway / US may be missing from that sample.
+
+---
+
+## 5. Limitations (say these plainly)
+
+1. **Seed 0 only** — no multi-seed spread.  
+2. **50 epochs** vs earlier 100-epoch sketch.  
+3. Split is leakage-controlled but **not** country-held-out.  
+4. No bootstrap CIs.  
+5. No CPU / ONNX latency.  
+6. Academic prototype — **not** deployment-ready.
+
+---
+
+## 6. Repo map
+
+```text
+CONTEXT.md                 ← you are here (single source of truth)
+README.md                  ← portfolio landing page
+report/                    ← LaTeX + Overleaf assets
+presentation/              ← deck + figures_official/
+configs/                   ← experiment + final_evaluation_official.yaml
+scripts/ · src/            ← pipeline, train, eval
+dashboard/ · run_demo.sh   ← Streamlit demo
+docs/                      ← detailed week reports / protocols
+docs/AUTHOR.md             ← Tejas Sawant
+docs/AI_use.md             ← AI assistance disclosure
+docs/final_official_results.md
+docs/week5_model_selection_decision.md
+```
+
+Raw RDD2022 images and `*.pt` weights are **gitignored**. Download data separately; never commit secrets (`.kaggle_api_token`, `.env`).
+
+---
+
+## 7. Hard rules for anyone continuing this work
+
+1. Cite **official RDD2022** metrics only — never fixture zeros as real performance.  
+2. Selection + conf lock on **validation only**.  
+3. Test is **one-shot** after freeze — no shopping.  
+4. Always label numbers as **validation** or **test**.  
+5. Do not invent combined@800 / seed 1–2 / OOD / ONNX results.  
+6. This portfolio has **no teammate contribution split** — single author attribution.
+
+---
+
+## 8. Quick commands
+
+```bash
+git clone https://github.com/SawantTej2912/road_damage_detection.git
+cd road_damage_detection
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+./run_demo.sh
+```
+
+More detail lives in `docs/` if you need week-by-week archaeology; **start here** for anything that must stay consistent with the published story.

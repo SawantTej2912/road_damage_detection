@@ -189,7 +189,7 @@ Efficiency benchmark (`results/week6/efficiency_benchmark.csv`): measured on **A
 - Reproduction (`scripts/reproduce_main_result.py`): reloads the frozen YOLO11n @ 640 checkpoint, re-runs test evaluation, and compares with the saved Week 6 values. Output in `results/week7/reproduction_results.csv`, `results/week7/reproduction_results.json`, and `docs/reproduction_report.md`.
 - **Reproduction check is degenerate.** Every compared value is 0.0, so the 9 of 9 PASS results show only that the evaluation runs deterministically on this machine. The script now flags this (`degenerate_all_zero: true`) and the report carries a warning. A meaningful reproduction needs real data.
 - Packaging (`scripts/package_final_results.py`): copies tables, JSON, and figures into `results/final/`, `figures/final/`, and `tables/final/`, with a manifest. The class-distribution figure in the package is now the modeling-set figure.
-- Documentation: `docs/repository_audit.md`, `docs/dataset_card.md`, `docs/experiment_log.md`, `results/week7/experiment_manifest.csv`, `docs/final_results_summary.md`, `docs/AI_use.md`, `docs/CONTEXT.md`, `docs/week7_quality_checklist.md`, `docs/known_issues_and_resolutions.md`, and the updated `README.md` and `data/README.md`.
+- Documentation: `docs/repository_audit.md`, `docs/dataset_card.md`, `docs/experiment_log.md`, `results/week7/experiment_manifest.csv`, `docs/final_results_summary.md`, `docs/AI_use.md`, `CONTEXT.md`, `docs/week7_quality_checklist.md`, `docs/known_issues_and_resolutions.md`, and the updated `README.md` and `data/README.md`.
 
 ### 3.7 Figure review (new)
 
@@ -294,7 +294,7 @@ The Week 7 checklist (`docs/week7_quality_checklist.md`) has been regenerated wi
 | Colab / Kaggle setup | **Not run** | — |
 | Pinned dependencies | Yes (`requirements-lock.txt`) | Section 3.6 |
 | AI disclosure present | Yes (`docs/AI_use.md`) | File |
-| Author attribution | Solo portfolio | `README.md`, `docs/CONTEXT.md` |
+| Author attribution | Solo portfolio | `README.md`, `CONTEXT.md` |
 | Git remote | https://github.com/SawantTej2912/road_damage_detection | `git remote -v` |
 
 ---

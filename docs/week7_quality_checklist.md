@@ -15,7 +15,7 @@
 | README usable from clean env | Not verified at time of generation |
 | Reproduction script runs | Runs, but DEGENERATE: every compared value is 0.0, so this is not evidence of reproduction |
 | AI disclosure present | Yes (`docs/AI_use.md`) |
-| Author / portfolio attribution | Solo portfolio (`README.md`, `docs/CONTEXT.md`) |
+| Author / portfolio attribution | Solo portfolio (`README.md`, `CONTEXT.md`) |
 | Dataset links present | Yes (`data/README.md`); the data itself was never downloaded here |
 | Official RDD2022 data used for results | **Fails**: all results use the synthetic fixture |
 

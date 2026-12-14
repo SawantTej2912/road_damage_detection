@@ -82,7 +82,7 @@
 | Repository audit | Written | `docs/repository_audit.md` |
 | Quality checklist | Rewritten with actual statuses (no unverified "Pass" entries) | `docs/week7_quality_checklist.md` |
 | AI disclosure | Written | `docs/AI_use.md` |
-| Author attribution | Solo portfolio (solo attribution) | `README.md`, `docs/CONTEXT.md` |
+| Author attribution | Solo portfolio (solo attribution) | `README.md`, `CONTEXT.md` |
 | Presentation outline | Written historically for course slides; prefer current deck under `presentation/` | `presentation/` |
 | README | Rewritten, with a status and provenance section | `README.md` |
 | Colab / Kaggle guidance | Written in the README and setup docs | `README.md`, `scripts/setup_environment.sh --colab` |

@@ -546,7 +546,7 @@ split contribution lists for this repo.
 | README usable from clean env | Not verified at time of generation |
 | Reproduction script runs | {repro_status} |
 | AI disclosure present | Yes (`docs/AI_use.md`) |
-| Author / portfolio attribution | Solo portfolio (`README.md`, `docs/CONTEXT.md`) |
+| Author / portfolio attribution | Solo portfolio (`README.md`, `CONTEXT.md`) |
 | Dataset links present | Yes (`data/README.md`); the data itself was never downloaded here |
 | Official RDD2022 data used for results | **Fails**: all results use the synthetic fixture |
 

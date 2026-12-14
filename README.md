@@ -60,7 +60,7 @@ pip install -r requirements.txt
 ./run_demo.sh
 ```
 
-More detail: `docs/final_official_results.md`, `docs/week5_model_selection_decision.md`, `configs/final_evaluation_official.yaml`.
+More detail: `CONTEXT.md` (full story), `docs/final_official_results.md`, `docs/week5_model_selection_decision.md`, `configs/final_evaluation_official.yaml`.
 
 ---
 
