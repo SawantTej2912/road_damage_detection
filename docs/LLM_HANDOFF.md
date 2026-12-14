@@ -1,15 +1,18 @@
-# LLM / Claude handoff — Road Damage Detection (DATA 255)
+# LLM handoff — road damage detection (portfolio)
 
-**Date:** 2026-12-12  
+**Date:** 2026-12-14  
+**Author:** Tejas Sawant  
 **Repo:** https://github.com/SawantTej2912/road_damage_detection  
-**Do not invent metrics. Do not cite fixture results as official RDD2022 performance.**
+
+Do not invent metrics. Do not cite fixture results as official RDD2022 performance.
 
 ---
 
 ## STATE
 
 ```
-status: DELIVERABLES_COMPLETE
+status: PORTFOLIO_SNAPSHOT
+author: Tejas Sawant
 selected_model: yolo11n_800
 val_mAP50: 0.534
 test_mAP50: 0.530
@@ -17,10 +20,10 @@ conf_locked: 0.05 (validation only)
 protocol_frozen: true
 test_evaluation_completed: true
 dataset_hash: a9bad058971ade44
-artifacts: results/official_rdd2022/week6/
 report: docs/final_official_results.md
 presentation: presentation/DATA255_Week7_Road_Damage_Detection.pptx
-optional: recover baseline ckpts for test comparison; full country census; multi-seed
+latency_frozen_eval_ms: 9.91
+latency_week5_ablation_ms: 10.57
 ```
 
 ## Headline
@@ -35,3 +38,5 @@ optional: recover baseline ckpts for test comparison; full country census; multi
 - Label Validation vs Test explicitly  
 - Never retune after test  
 - Never fabricate Pending numbers  
+- No multi-seed / OOD / bootstrap / ONNX / deployment claims  
+- No teammate contribution statements — this is a solo portfolio repo  

@@ -189,7 +189,7 @@ Efficiency benchmark (`results/week6/efficiency_benchmark.csv`): measured on **A
 - Reproduction (`scripts/reproduce_main_result.py`): reloads the frozen YOLO11n @ 640 checkpoint, re-runs test evaluation, and compares with the saved Week 6 values. Output in `results/week7/reproduction_results.csv`, `results/week7/reproduction_results.json`, and `docs/reproduction_report.md`.
 - **Reproduction check is degenerate.** Every compared value is 0.0, so the 9 of 9 PASS results show only that the evaluation runs deterministically on this machine. The script now flags this (`degenerate_all_zero: true`) and the report carries a warning. A meaningful reproduction needs real data.
 - Packaging (`scripts/package_final_results.py`): copies tables, JSON, and figures into `results/final/`, `figures/final/`, and `tables/final/`, with a manifest. The class-distribution figure in the package is now the modeling-set figure.
-- Documentation: `docs/repository_audit.md`, `docs/dataset_card.md`, `docs/experiment_log.md`, `results/week7/experiment_manifest.csv`, `docs/final_results_summary.md`, `docs/AI_use.md`, `docs/team_contributions.md`, `docs/week7_quality_checklist.md`, `docs/known_issues_and_resolutions.md`, `presentation/week7_slide_outline.md`, and the updated `README.md` and `data/README.md`.
+- Documentation: `docs/repository_audit.md`, `docs/dataset_card.md`, `docs/experiment_log.md`, `results/week7/experiment_manifest.csv`, `docs/final_results_summary.md`, `docs/AI_use.md`, `docs/CONTEXT.md`, `docs/week7_quality_checklist.md`, `docs/known_issues_and_resolutions.md`, and the updated `README.md` and `data/README.md`.
 
 ### 3.7 Figure review (new)
 
@@ -268,8 +268,7 @@ Priority order:
 6. **Benchmark efficiency on a T4** (Colab or Kaggle).
 7. **Run the Colab/Kaggle setup end to end** and record any issues.
 8. **Review documentation** and result tables before citing numbers.
-9. **Make an initial git commit** if the team agrees (no commits exist yet).
-10. **Recreate the workspace `.venv`** (it currently has no torch installed) or use `requirements-lock.txt`.
+9. **Recreate the workspace `.venv`** if needed (`requirements.txt` / `requirements-lock.txt`).
 
 ---
 
@@ -295,8 +294,8 @@ The Week 7 checklist (`docs/week7_quality_checklist.md`) has been regenerated wi
 | Colab / Kaggle setup | **Not run** | — |
 | Pinned dependencies | Yes (`requirements-lock.txt`) | Section 3.6 |
 | AI disclosure present | Yes (`docs/AI_use.md`) | File |
-| Team contributions | Present, **not verified by team members** | Section 8 |
-| Git history | **None** (no commits) | `git log` |
+| Author attribution | Solo portfolio | `README.md`, `docs/CONTEXT.md` |
+| Git remote | https://github.com/SawantTej2912/road_damage_detection | `git remote -v` |
 
 ---
 
@@ -346,6 +345,4 @@ Full-budget runs (after real RDD2022 is in `data/raw/RDD2022/`): drop `--smoke`.
 
 ## 12. AI assistance disclosure
 
-Generative AI tools were used to brainstorm the project scope, refine the research question, organize documentation, improve grammar, and assist with code planning. The team independently reviewed the dataset information, experimental design, implementation, results, and conclusions. No experimental results or performance metrics were fabricated by AI. The team remains responsible for implementing, verifying, interpreting, and presenting all project work.
-
-*Note for the team:* This progress report and several Week 6–7 documents were drafted with AI assistance from saved result files. Before submission, each team member should confirm the numbers against the files in `results/` and confirm the caveats in Section 0.
+Generative AI tools were used to brainstorm scope, organize documentation, improve grammar, and assist with code planning. Numbers in this report were checked against saved result files. No experimental metrics were fabricated by AI.

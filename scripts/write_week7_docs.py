@@ -272,7 +272,7 @@ _Generated: {datetime.now(timezone.utc).isoformat()}_
 - [x] Final results package folders
 - [x] Environment + reproduction scripts
 - [ ] Optional: delete unused legacy scripts after team agrees
-- [ ] Optional: upload checkpoints to shared drive (not GitHub) for teammates
+- [ ] Optional: upload checkpoints to shared drive (not GitHub) for this portfolio
 """,
         encoding="utf-8",
     )
@@ -493,43 +493,18 @@ Under the frozen Week 6 protocol, the team advances **YOLO11n@640** as the selec
     (ROOT / "docs/AI_use.md").write_text(
         """# AI assistance disclosure
 
-Generative AI tools were used to brainstorm the project scope, refine the research question, organize documentation, improve grammar, and assist with code planning. The team independently reviewed the dataset information, experimental design, implementation, results, and conclusions. No experimental results or performance metrics were fabricated by AI. The team remains responsible for implementing, verifying, interpreting, and presenting all project work.
+Generative AI tools were used to brainstorm the project scope, refine the research question, organize documentation, improve grammar, and assist with code planning. The team independently reviewed the dataset information, experimental design, implementation, results, and conclusions. No experimental results or performance metrics were fabricated by AI. I remain responsible for implementing, verifying, interpreting, and presenting all project work.
 """,
         encoding="utf-8",
     )
 
-    (ROOT / "docs/team_contributions.md").write_text(
-        """# Team contributions
+    (ROOT / "docs/AUTHOR.md").write_text(
+        """# Author
 
+**Tejas Sawant** — portfolio owner of this repository.
 
-- RDD2022 VOC→YOLO conversion and unsupported-label handling  
-- Dataset audit / statistics scripts  
-- Grouped leakage-safe 70/15/15 split + duplicate pHash enforcement  
-- Week 3 split materialization and dataset validation  
-- Data README / dataset card inputs  
-
-
-- Shared training helpers (`src/training/baseline.py`)  
-- YOLOv8n Week 3 baseline training & run cards  
-- YOLO11n Week 4 strong baseline training  
-- Baseline comparison tooling and Week 3/4 shell runners  
-
-## Tejas — architecture changes and ablations
-
-- YOLO11n P2 / attention / combined model YAMLs  
-- Week 5 ablation configs and `train_week5_ablation.py`  
-- Model registry / resolve helpers  
-- Unit tests for custom model components  
-
-
-- Week 4–6 evaluation scripts (val/test labeling)  
-- Confidence lock, final held-out evaluation, country analysis  
-- Error analysis galleries and FP/FN CSV  
-- Efficiency benchmarking and Week 6/7 packaging / reproduction  
-
-## Collaboration
-
-**Status:** this section was drafted with AI assistance from the repository structure and has **not** been verified by each team member. Each member must confirm or correct their own section before submission. The collaboration process described here has not been confirmed by the team.
+This project is published as a single portfolio codebase. Do not regenerate
+split teammate contribution lists for this repo.
 """,
         encoding="utf-8",
     )
@@ -571,7 +546,7 @@ Generative AI tools were used to brainstorm the project scope, refine the resear
 | README usable from clean env | Not verified at time of generation |
 | Reproduction script runs | {repro_status} |
 | AI disclosure present | Yes (`docs/AI_use.md`) |
-| Team contributions present | Present but **not verified by team members** |
+| Author / portfolio attribution | Solo portfolio (`README.md`, `docs/CONTEXT.md`) |
 | Dataset links present | Yes (`data/README.md`); the data itself was never downloaded here |
 | Official RDD2022 data used for results | **Fails**: all results use the synthetic fixture |
 

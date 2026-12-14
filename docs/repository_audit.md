@@ -61,4 +61,4 @@ _Generated: 2026-11-26T03:33:44.592178+00:00_
 - [x] Final results package folders
 - [x] Environment + reproduction scripts
 - [ ] Optional: delete unused legacy scripts after team agrees
-- [ ] Optional: upload checkpoints to shared drive (not GitHub) for teammates
+- [ ] Optional: upload checkpoints to shared drive (not GitHub) for this portfolio

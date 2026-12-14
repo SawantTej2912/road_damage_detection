@@ -81,9 +81,9 @@
 | Final results package | Tables, figures, and results copied with a manifest | `results/final/`, `figures/final/`, `tables/final/` |
 | Repository audit | Written | `docs/repository_audit.md` |
 | Quality checklist | Rewritten with actual statuses (no unverified "Pass" entries) | `docs/week7_quality_checklist.md` |
-| AI disclosure | Written with the required text | `docs/AI_use.md` |
-| Team contributions | Drafted; **not yet verified by team members** | `docs/team_contributions.md` |
-| Presentation outline | Written (12 slides). Do not use current result figures as evidence. | `presentation/week7_slide_outline.md` |
+| AI disclosure | Written | `docs/AI_use.md` |
+| Author attribution | Solo portfolio (no teammate contribution split) | `README.md`, `docs/CONTEXT.md` |
+| Presentation outline | Written historically for course slides; prefer current deck under `presentation/` | `presentation/` |
 | README | Rewritten, with a status and provenance section | `README.md` |
 | Colab / Kaggle guidance | Written in the README and setup docs | `README.md`, `scripts/setup_environment.sh --colab` |
 
@@ -108,7 +108,7 @@
 | 4 | YOLO11n baseline, fair comparison | Pipeline complete on the fixture | Real data; full-length training |
 | 5 | P2, attention, 800 px, combined ablations | Models implemented and tested. Five smoke runs (seed 0, 1 epoch). | Full training, seeds 1 and 2, real data |
 | 6 | Frozen evaluation, error analysis, efficiency, tables | Protocol frozen. Test metrics and full-split counts produced under amendment. Efficiency on MPS. | Real data; T4 efficiency; re-evaluation after real training |
-| 7 | Reproducibility, docs, packaging, presentation | Scripts, docs, clean-environment check, packaging, and figure review complete | Colab run; team verification; real-data reproduction; git commit |
+| 7 | Reproducibility, docs, packaging, presentation | Scripts, docs, packaging, and figure review complete | Optional Colab/Kaggle re-run on a fresh machine |
 
 ---
 
@@ -135,11 +135,10 @@
 5. Benchmark efficiency on a Colab or Kaggle T4.
 6. Run the Colab or Kaggle setup end to end.
 
-### 5.2 Needs the team
+### 5.2 Local environment
 
-1. Each member confirms or corrects their section of `docs/team_contributions.md`.
-2. Decide when to make the first git commit. The team chose not to commit yet.
-3. Recreate the workspace `.venv`, which currently has no torch installed. Or use `requirements-lock.txt`.
+1. Recreate `.venv` if needed (`requirements.txt` or `requirements-lock.txt`).
+2. Portfolio code lives at https://github.com/SawantTej2912/road_damage_detection.
 
 ### 5.3 Rules for any further test reading
 

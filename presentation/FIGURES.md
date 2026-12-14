@@ -1,10 +1,8 @@
-# Presentation & report assets (for teammates)
+# Presentation & report figure guide
 
 **Date:** 2026-12-12  
 **Selected model (validation only):** YOLO11n @ 800 — val mAP@0.5 **0.534**  
 **Decision doc:** `docs/week5_model_selection_decision.md`  
-**Demo script:** `docs/DEMO_RECORDING.md`  
-**Slide outline:** `presentation/week7_slide_outline.md`
 
 ## Copy this folder into slides
 

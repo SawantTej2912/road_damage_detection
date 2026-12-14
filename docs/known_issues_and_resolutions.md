@@ -101,13 +101,12 @@ These cannot be closed in this environment and are not resolved.
 
 ---
 
-## G. Items the user must do
+## G. Follow-ups
 
 1. ~~Answer the B1 decision.~~ **Done:** full-split recount recorded as amendment `week6_full_test_counts_v1`.
-2. Initial git commit: **the team chose not to commit yet** (C9). Commit when ready.
-3. Confirm or correct each team member's section in `docs/team_contributions.md` (E1).
-4. ~~Obtain RDD2022 (F1).~~ **Done** 2026-11-26 (section H). Run official training on a T4 (F2).
-5. Recreate the workspace `.venv` or use the clean venv pattern (C6).
+2. Portfolio repo: https://github.com/SawantTej2912/road_damage_detection
+3. ~~Obtain RDD2022 (F1).~~ **Done** 2026-11-26 (section H). Official T4 training completed for reported baselines/ablations.
+4. Recreate the workspace `.venv` if needed (C6).
 
 ---
 
