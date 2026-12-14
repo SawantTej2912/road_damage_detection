@@ -80,4 +80,4 @@ Figures: `figures/final/false_positives.png`, `false_negatives.png`, `missed_sma
 
 ## 10. Final conclusion
 
-Under the frozen Week 6 protocol, the team advances **YOLO11n@640** as the selected lightweight detector. Ablations did not beat the control on available **validation** metrics; held-out **test** metrics are reported separately and were not used for selection.
+Under the frozen Week 6 protocol, this project advances **YOLO11n@640** as the selected lightweight detector. Ablations did not beat the control on available **validation** metrics; held-out **test** metrics are reported separately and were not used for selection.

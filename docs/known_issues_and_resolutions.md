@@ -31,7 +31,7 @@
 | B4 | The confidence threshold 0.25 was chosen when every threshold gave F1 = 0. | `results/week6/CONFIDENCE_THRESHOLD_LOCKED.json`: six thresholds, all F1 0.0, criterion `max_f1_then_precision`. | Resolved (disclosed) | Disclosed in the progress report and Week 6 report. | None until real data gives a non-degenerate sweep. |
 | B5 | Efficiency benchmark is on Apple MPS, not the T4 the protocol requires. | `results/week6/efficiency_benchmark.csv`: `is_t4 = False`, `device = mps`. | Resolved (labeled); **Open: blocked** for T4 numbers | Labels kept as they are. | Run `scripts/final_efficiency_benchmark.py` on a Colab or Kaggle T4 and record that as a new result. |
 
-**Decision (B1), recorded:** the team chose option (2), a full-split recount recorded as a protocol amendment. It was applied as described in B1. The other options were not taken.
+**Decision (B1), recorded:** option (2), a full-split recount recorded as a protocol amendment. It was applied as described in B1. The other options were not taken.
 
 Options that were considered:
 
@@ -51,7 +51,7 @@ Options that were considered:
 | C4 | **Clean-environment install and tests not verified.** | No prior clean install. | Resolved | Created a fresh venv from `requirements.txt` on macOS (arm64). `python -m unittest discover -s tests -v`: **8 of 8 pass**. Reproduction script ran in that environment. | Run the same steps on Colab or Kaggle (see D1). |
 | C5 | Dependencies were not pinned. Earlier results used Ultralytics 8.4.189 and torch 2.14.1; the clean install gets 8.4.219 and torch 2.15.0. | `results/week6/final_run_manifest.json` software block vs. clean-environment `pip freeze`. | Resolved | `requirements-lock.txt` created from the verified clean environment (52 packages, torch 2.15.0, ultralytics 8.4.219, numpy 1.26.4, pandas 3.0.6). | Note the version drift in any write-up. Re-running with the lock may change the numerics slightly. |
 | C6 | Project `.venv` in the workspace has no torch installed. | `.venv/bin/python -c "import torch"` fails with `ModuleNotFoundError`. | Open (user action) | None. This environment was not modified. | Recreate with `bash scripts/setup_environment.sh` or use the clean venv pattern from `requirements-lock.txt`. |
-| C7 | Model checkpoints (`*.pt`) are gitignored, so teammates cannot reproduce from the repo alone. | `.gitignore` `*.pt`. | Open (by design) | Documented in the Week 7 docs. | Share checkpoints through a shared drive, as the Week 7 docs suggest. |
+| C7 | Model checkpoints (`*.pt`) are gitignored, so teammates cannot reproduce from the repo alone. | `.gitignore` `*.pt`. | Open (by design) | Documented in the Week 7 docs. | Keep checkpoints out of git; share privately if needed. |
 | C8 | Absolute machine paths in result CSV and JSON files. | `results/` files contain `/path/to/project| C9 | No git commits exist. | `git log`: "branch 'main' does not have any commits yet". | Resolved by decision (no commit now) | None. The team decided not to commit yet. | Commit when ready. The `.gitignore` excludes `data/raw/**`, `data/processed/**`, `*.pt`, `.venv`, and `configs/rdd2022.yaml`. |
 
 ---
@@ -86,7 +86,7 @@ All figures were reviewed by building contact sheets and inspecting them. Findin
 
 ---
 
-## F. Items that need real data, a GPU, or the team
+## F. Items that need real data or a GPU
 
 These cannot be closed in this environment and are not resolved.
 
@@ -116,8 +116,8 @@ These cannot be closed in this environment and are not resolved.
 |---|---|---|---|---|---|
 | H1 | Official S3 archive URL returns HTTP 403. | `download_rdd2022.py` log. | Resolved | Falls back to the Figshare mirror linked from the same README (13,264,172,619 bytes). | None. |
 | H2 | One invalid box (`Japan_001265`, D20, xmin = xmax = 198). | `results/official_rdd2022/conversion_issues.csv` | Resolved | Rejected and logged; the image keeps its other boxes. | None. |
-| H3 | Label `D0w0` (1 object) is probably a typo for D00. | `unsupported_labels.csv` | Resolved (docs) | Dropped under the strict 4-class mapping, counted. | None unless the team wants to remap it. |
-| H4 | Consecutive dashcam frames are near-duplicates (pHash distance 1–4) and crossed splits (717 pairs before the fix). | `split_leakage_report.json`; visual check of sample pairs. | Resolved | Transitive merging collapsed whole countries into train, so a non-transitive purge drops the val/test member of each crossing pair (448 images, listed in `data/splits/near_duplicate_purged.csv`). 0 crossing pairs at distance ≤ 4 remain. | 872 pairs at distance 6 still cross; judged to be similar scenes, not repeated frames. Revisit if the team wants a stricter threshold. |
+| H3 | Label `D0w0` (1 object) is probably a typo for D00. | `unsupported_labels.csv` | Resolved (docs) | Dropped under the strict 4-class mapping, counted. | None unless remapped later. |
+| H4 | Consecutive dashcam frames are near-duplicates (pHash distance 1–4) and crossed splits (717 pairs before the fix). | `split_leakage_report.json`; visual check of sample pairs. | Resolved | Transitive merging collapsed whole countries into train, so a non-transitive purge drops the val/test member of each crossing pair (448 images, listed in `data/splits/near_duplicate_purged.csv`). 0 crossing pairs at distance ≤ 4 remain. | 872 pairs at distance 6 still cross; judged to be similar scenes, not repeated frames. Revisit for a stricter threshold if needed. |
 | H5 | Weeks 3–7 scripts and wrappers defaulted to fixture paths. | `src/paths.py` history. | Resolved | Training scripts default to official data; legacy evaluation scripts use explicit fixture paths; `run_week3-6.sh` require `ALLOW_LEGACY_FIXTURE=1`. | Port Week 6 evaluation to official data after training. |
 | H6 | `configs/rdd2022.yaml` held an absolute Mac path and was gitignored. | Previous file contents. | Resolved | Now portable and tracked; the absolute-path Ultralytics YAML is generated per machine under `data/processed/ultralytics/`. | None. |
 | H7 | Official data has 39.3% negative images and very different class mixes by country (US has no negatives; India is pothole-heavy). | `audit_summary.json` | Open (analysis) | Documented in `docs/dataset_card.md`. | Consider per-country metrics in the official evaluation. |

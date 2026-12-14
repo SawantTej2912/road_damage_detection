@@ -484,7 +484,7 @@ Figures: `figures/final/false_positives.png`, `false_negatives.png`, `missed_sma
 
 ## 10. Final conclusion
 
-Under the frozen Week 6 protocol, the team advances **YOLO11n@640** as the selected lightweight detector. Ablations did not beat the control on available **validation** metrics; held-out **test** metrics are reported separately and were not used for selection.
+Under the frozen Week 6 protocol, this project advances **YOLO11n@640** as the selected lightweight detector. Ablations did not beat the control on available **validation** metrics; held-out **test** metrics are reported separately and were not used for selection.
 """,
         encoding="utf-8",
     )
@@ -493,7 +493,7 @@ Under the frozen Week 6 protocol, the team advances **YOLO11n@640** as the selec
     (ROOT / "docs/AI_use.md").write_text(
         """# AI assistance disclosure
 
-Generative AI tools were used to brainstorm the project scope, refine the research question, organize documentation, improve grammar, and assist with code planning. The team independently reviewed the dataset information, experimental design, implementation, results, and conclusions. No experimental results or performance metrics were fabricated by AI. I remain responsible for implementing, verifying, interpreting, and presenting all project work.
+Generative AI tools were used to brainstorm the project scope, refine the research question, organize documentation, improve grammar, and assist with code planning. I independently reviewed the dataset information, experimental design, implementation, results, and conclusions. No experimental results or performance metrics were fabricated by AI. I remain responsible for implementing, verifying, interpreting, and presenting all project work.
 """,
         encoding="utf-8",
     )
@@ -504,7 +504,7 @@ Generative AI tools were used to brainstorm the project scope, refine the resear
 **Tejas Sawant** — portfolio owner of this repository.
 
 This project is published as a single portfolio codebase. Do not regenerate
-split teammate contribution lists for this repo.
+split contribution lists for this repo.
 """,
         encoding="utf-8",
     )

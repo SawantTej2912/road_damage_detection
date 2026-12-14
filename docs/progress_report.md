@@ -19,7 +19,7 @@
 
 - `results/week6/final_run_manifest.json` records `"smoke": true`. The original FP/FN counts (72 FP, 11 FN, 0 TP from 73 detections) and the error analysis covered only the **first 12 test images**. The per-country rows were capped at 8 images per country.
 - The mAP, precision, recall, F1, per-class AP, and small-object AP were already computed on the full 50-image test split.
-- **Amendment `week6_full_test_counts_v1`** (decided by the team): FP/FN counts, error analysis, and country rows were re-computed on all 50 test images with the **same** checkpoint, validation-locked threshold (0.25), NMS IoU 0.7, and matching IoU 0.5. Model, thresholds, and selection were not changed, and nothing was retrained. Record: `results/week6/amendment_full_test_counts/full_test_counts.json`.
+- **Amendment `week6_full_test_counts_v1`** (recorded for this project): FP/FN counts, error analysis, and country rows were re-computed on all 50 test images with the **same** checkpoint, validation-locked threshold (0.25), NMS IoU 0.7, and matching IoU 0.5. Model, thresholds, and selection were not changed, and nothing was retrained. Record: `results/week6/amendment_full_test_counts/full_test_counts.json`.
 - Full-split results: 55 ground-truth boxes, 219 FP, 42 FN, 13 localization-poor, 0 TP. The error analysis reports 274 errors across 50 images, which reconciles (219 + 42 + 13).
 - The test split was read a second time for these counts after the original results were observed. Any write-up must say so.
 

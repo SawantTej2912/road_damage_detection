@@ -39,4 +39,4 @@ latency_week5_ablation_ms: 10.57
 - Never retune after test  
 - Never fabricate Pending numbers  
 - No multi-seed / OOD / bootstrap / ONNX / deployment claims  
-- No teammate contribution statements — this is a solo portfolio repo  
+- No contribution split statements — this is a solo portfolio repo  

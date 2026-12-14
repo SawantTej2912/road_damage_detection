@@ -15,8 +15,8 @@
 | Documentation and reports | **Complete**, with provenance caveats |
 | Results on the official RDD2022 dataset | **Not started.** The dataset is not in `data/raw/`. |
 | Scientific conclusions (which model is best) | **Not supported yet.** All results come from fixture data and short smoke runs. |
-| Open decisions made by the team | Test recount (amendment), git commit deferred |
-| Open items needing real data, a GPU, or the team | See Section 5 |
+| Open decisions recorded | Test recount (amendment), git commit deferred |
+| Open items needing real data or a GPU | See Section 5 |
 
 **Bottom line:** the research pipeline is built, verified end to end on a synthetic fixture, and fully documented. The project cannot make claims about road-damage detection until the official RDD2022 data is run through it.
 
@@ -82,7 +82,7 @@
 | Repository audit | Written | `docs/repository_audit.md` |
 | Quality checklist | Rewritten with actual statuses (no unverified "Pass" entries) | `docs/week7_quality_checklist.md` |
 | AI disclosure | Written | `docs/AI_use.md` |
-| Author attribution | Solo portfolio (no teammate contribution split) | `README.md`, `docs/CONTEXT.md` |
+| Author attribution | Solo portfolio (solo attribution) | `README.md`, `docs/CONTEXT.md` |
 | Presentation outline | Written historically for course slides; prefer current deck under `presentation/` | `presentation/` |
 | README | Rewritten, with a status and provenance section | `README.md` |
 | Colab / Kaggle guidance | Written in the README and setup docs | `README.md`, `scripts/setup_environment.sh --colab` |
