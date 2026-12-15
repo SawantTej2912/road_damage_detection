@@ -65,6 +65,13 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--workers", type=int, default=None)
     p.add_argument("--smoke", action="store_true", help="Short run (1–3 epochs, small batch)")
     p.add_argument("--skip-train", action="store_true")
+    p.add_argument(
+        "--resume",
+        type=str,
+        default="",
+        help="Continue an interrupted run from its last.pt (Ultralytics resume; "
+        "epochs/hyperparameters come from the checkpoint)",
+    )
     add_dataset_args(p)
     return p.parse_args()
 
@@ -189,6 +196,7 @@ def main() -> int:
         "full_config": cfg,
         "software": software_versions(),
         "smoke": bool(args.smoke),
+        "resumed_from": args.resume or None,
         "started_at": datetime.now(timezone.utc).isoformat(),
         "status": "not_started",
         "training_duration_sec": "Pending",
@@ -221,51 +229,63 @@ def main() -> int:
     print(f"  data={data_yaml} split_hashes={split_hashes}")
 
     t0 = time.perf_counter()
-    model = YOLO(spec["model"])
-    # Transfer COCO-pretrained weights when starting from custom YAML
-    pretrained = spec.get("pretrained") or cfg.get("pretrained_weights")
-    if pretrained and str(spec["model"]).endswith((".yaml", ".yml")):
-        try:
-            model = YOLO(spec["model"]).load(pretrained)
-            print(f"  loaded matching weights from {pretrained}")
-        except Exception as exc:  # noqa: BLE001
-            print(f"  warn: weight transfer failed ({exc}); training from YAML init")
+    if args.resume:
+        # Interrupted run (e.g. Kaggle session limit): same run dir, optimizer and epoch counter
+        resume_ckpt = Path(args.resume)
+        if not resume_ckpt.is_file():
+            print(f"Missing resume checkpoint: {resume_ckpt}", file=sys.stderr)
+            return 1
+        model = YOLO(str(resume_ckpt))
+        print(f"  resuming from {resume_ckpt}")
+    else:
+        model = YOLO(spec["model"])
+        # Transfer COCO-pretrained weights when starting from custom YAML
+        pretrained = spec.get("pretrained") or cfg.get("pretrained_weights")
+        if pretrained and str(spec["model"]).endswith((".yaml", ".yml")):
+            try:
+                model = YOLO(spec["model"]).load(pretrained)
+                print(f"  loaded matching weights from {pretrained}")
+            except Exception as exc:  # noqa: BLE001
+                print(f"  warn: weight transfer failed ({exc}); training from YAML init")
 
     n_params = count_parameters(model)
     gflops = gflops_of(model, imgsz)
 
-    results = model.train(
-        data=str(data_yaml.resolve()),
-        epochs=epochs,
-        imgsz=imgsz,
-        batch=batch,
-        device=device,
-        amp=amp,
-        seed=seed,
-        project=str(out_dir),
-        name="train",
-        exist_ok=True,
-        pretrained=bool(cfg.get("pretrained", True)),
-        patience=patience,
-        lr0=lr0,
-        workers=workers,
-        plots=True,
-        save=True,
-        val=True,
-        hsv_h=float(cfg.get("hsv_h", 0.015)),
-        hsv_s=float(cfg.get("hsv_s", 0.7)),
-        hsv_v=float(cfg.get("hsv_v", 0.4)),
-        degrees=float(cfg.get("degrees", 0.0)),
-        translate=float(cfg.get("translate", 0.1)),
-        scale=float(cfg.get("scale", 0.5)),
-        shear=float(cfg.get("shear", 0.0)),
-        perspective=float(cfg.get("perspective", 0.0)),
-        flipud=float(cfg.get("flipud", 0.0)),
-        fliplr=float(cfg.get("fliplr", 0.5)),
-        mosaic=float(cfg.get("mosaic", 1.0)),
-        mixup=float(cfg.get("mixup", 0.0)),
-        copy_paste=float(cfg.get("copy_paste", 0.0)),
-    )
+    if args.resume:
+        results = model.train(resume=True)
+    else:
+        results = model.train(
+            data=str(data_yaml.resolve()),
+            epochs=epochs,
+            imgsz=imgsz,
+            batch=batch,
+            device=device,
+            amp=amp,
+            seed=seed,
+            project=str(out_dir),
+            name="train",
+            exist_ok=True,
+            pretrained=bool(cfg.get("pretrained", True)),
+            patience=patience,
+            lr0=lr0,
+            workers=workers,
+            plots=True,
+            save=True,
+            val=True,
+            hsv_h=float(cfg.get("hsv_h", 0.015)),
+            hsv_s=float(cfg.get("hsv_s", 0.7)),
+            hsv_v=float(cfg.get("hsv_v", 0.4)),
+            degrees=float(cfg.get("degrees", 0.0)),
+            translate=float(cfg.get("translate", 0.1)),
+            scale=float(cfg.get("scale", 0.5)),
+            shear=float(cfg.get("shear", 0.0)),
+            perspective=float(cfg.get("perspective", 0.0)),
+            flipud=float(cfg.get("flipud", 0.0)),
+            fliplr=float(cfg.get("fliplr", 0.5)),
+            mosaic=float(cfg.get("mosaic", 1.0)),
+            mixup=float(cfg.get("mixup", 0.0)),
+            copy_paste=float(cfg.get("copy_paste", 0.0)),
+        )
     elapsed = time.perf_counter() - t0
 
     run_dir = Path(results.save_dir)
