@@ -25,9 +25,9 @@ IMGSZ = 800
 EPOCHS = 50
 SEED = 0
 
-# Stay inside the account's weekly GPU quota (6 h on these accounts; the session cap is 12 h),
-# leaving time for the final val pass, latency profile and saving.
-SESSION_BUDGET_SEC = int(5.5 * 3600)
+# Kaggle session cap is 12 h (weekly GPU quota 30 h); leave time for the final val pass,
+# latency profile and saving. Lower this if the account has less quota left.
+SESSION_BUDGET_SEC = int(11.25 * 3600)
 STOP_GRACE_SEC = 180
 
 REPO_DIR = Path("/tmp/road-damage-detection")
