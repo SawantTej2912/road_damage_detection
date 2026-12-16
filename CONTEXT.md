@@ -2,7 +2,7 @@
 
 **Author:** Tejas Sawant  
 **Repo:** https://github.com/SawantTej2912/road_damage_detection  
-**Last updated:** 2026-12-14  
+**Last updated:** 2026-12-16  
 
 This is the **only** project context file. Use it as the full story from data setup through frozen test and portfolio packaging.
 
@@ -14,7 +14,7 @@ This is the **only** project context file. Use it as the full story from data se
 |------|--------|
 | Task | Detect D00 / D10 / D20 / D40 on official **RDD2022** |
 | Research question | From YOLO11n, which single change helps most per cost: **P2 head**, **neck attention**, or **800 px input**? |
-| Answer | **800 px** (val mAP@0.5 **0.534**). P2 and attention lost to the control. Combined P2+attention **cancelled** (no artifacts). |
+| Answer | **800 px** (val mAP@0.5 **0.534**). P2 and attention lost to the control. Combined P2+attention@800 (portfolio re-run) reached val **0.479**: worse than every single-factor run, at about 2× GFLOPs and 2.4× latency. |
 | Frozen test | **0.530** mAP@0.5 after validation-only selection |
 | Conf lock | **0.05** (chosen on validation; never tuned on test) |
 | Efficiency | 2.61M params · 6.57 GFLOPs · **9.91 ms** T4 (frozen eval) |
@@ -63,9 +63,9 @@ Recipe (official runs): Ultralytics, COCO-pretrained, AMP, T4, **50 epochs**, se
 | YOLO11n + P2 @640 | 0.503 | worse + costlier |
 | YOLO11n + attention @640 | 0.501 | worse + costlier |
 | **YOLO11n @800** | **0.534** | **SELECTED** |
-| Combined P2+attn @800 | — | Kaggle job cancelled |
+| Combined P2+attn @800 | 0.479 | worse + costliest; cancelled in the course, re-run later for the portfolio (§8) |
 
-Selection rule: highest validation mAP@0.5 among completed seed-0 runs. **Test not used.**
+Selection rule: highest validation mAP@0.5 among completed seed-0 runs. **Test not used.** The combined re-run finished after the freeze and would not have changed the selection.
 
 ### Phase D — Freeze + conf lock + one-shot test
 1. Lock selected checkpoint: `yolo11n_800`.  
@@ -94,6 +94,7 @@ Selection rule: highest validation mAP@0.5 among completed seed-0 runs. **Test n
 | YOLO11n + P2 | 640 | 0.503 | 0.258 | 2.67 | 0.395 |
 | YOLO11n + attention | 640 | 0.501 | 0.254 | 2.62 | 0.393 |
 | **YOLO11n** | **800** | **0.534** | **0.273** | **2.61** | **0.430** |
+| YOLO11n + P2 + attention | 800 | 0.479 | 0.243 | 2.68 | not logged |
 
 ### Frozen eval (selected YOLO11n@800, conf 0.05)
 
@@ -168,20 +169,32 @@ Raw RDD2022 images and `*.pt` weights are **gitignored**. Download data separate
 2. Selection + conf lock on **validation only**.  
 3. Test is **one-shot** after freeze — no shopping.  
 4. Always label numbers as **validation** or **test**.  
-5. Do not invent combined@800 / seed 1–2 / OOD / ONNX results.  
+5. Do not invent seed 1–2 / OOD / ONNX results. Combined@800 exists as a **validation-only**, post-freeze follow-up (0.479); it was never tested and never selected.  
 6. This portfolio has **no teammate contribution split** — single author attribution.
 
 ---
 
 ## 8. Combined follow-up (portfolio)
 
-Re-running cancelled experiment **`combined_800`** (P2 + attention @ 800, seed 0, 50 epochs, batch 8) on Kaggle T4.
+The `combined_800` run (P2 + attention @ 800, seed 0, 50 epochs, T4) was cancelled during the course. It was re-run afterwards for the portfolio. **Validation only**, after the freeze; the test split was never used.
 
-- Kernel: https://www.kaggle.com/code/tejassawant291201/rdd2022-w5-combined-800
-- Script: `kaggle/rdd2022-w5-combined-800.py`
-- Status: launched 2026-12-14 — check Kaggle for RUNNING/COMPLETE; pull `metrics.json` when done
+| Model | Val mAP@0.5 | mAP@0.5:0.95 | Params | GFLOPs* | Latency* (T4) |
+|---|---:|---:|---:|---:|---:|
+| YOLO11n @800 (selected) | **0.534** | 0.273 | 2.62M | 6.67 | 10.57 ms |
+| YOLO11n + P2 + attention @800 | 0.479 | 0.243 | 2.68M | 14.61 | 25.23 ms |
 
-## 8. Quick commands
+\* Week 5 training-run profiler for both rows (not the 9.91 ms frozen benchmark).
+
+**Reading:** combining the two architecture changes that each lost at 640 did not recover accuracy at 800 px. It scored 0.055 below YOLO11n@800 and 0.045 below the 640 control, with about 2.2× the GFLOPs and 2.4× the latency. The single-factor answer stands: resolution helps; P2 and attention do not, alone or together.
+
+**Disclose with the number:**
+- Trained in three resumed Kaggle sessions (one on a teammate's GPU quota), about 23.6 h in total.
+- Physical batch 4, because Ultralytics auto-halved it after an epoch-1 OOM. Other runs used 16; all accumulate to an effective batch of 64.
+- Per-class AP not logged; Ultralytics 8.4.240 vs 8.4.234.
+
+Provenance: `results/week5_official_outputs/combined_800/seed_0/README.md`.
+
+## 9. Quick commands
 
 ```bash
 git clone https://github.com/SawantTej2912/road_damage_detection.git

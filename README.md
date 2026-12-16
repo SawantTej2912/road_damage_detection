@@ -20,7 +20,7 @@ Detect cracks and potholes on the official **RDD2022** dataset using small YOLO 
 
 **Research question:** From a nano YOLO control, which single change helps most for the extra cost — a P2 head, neck attention, or 800 px input?
 
-**Answer under this protocol:** raising input resolution to 800 px. P2 and attention did not beat the YOLO11n@640 control. The combined P2+attention run was cancelled (no artifacts).
+**Answer under this protocol:** raising input resolution to 800 px. P2 and attention did not beat the YOLO11n@640 control. A later combined P2+attention@800 run reached val mAP@0.5 0.479, below every single-factor run at about twice the compute. That run is validation-only and came after the frozen test (see `CONTEXT.md` §8).
 
 ---
 

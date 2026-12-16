@@ -14,9 +14,11 @@ seed-0 runs. Accuracy-per-cost also considered. Test split was **not** used.
 | `yolo11n_p2_640` | 0.503 | 0.258 | 2.67M | 10.46 | 14.18 | 0.395 | worse + costlier |
 | `yolo11n_attention_640` | 0.501 | 0.254 | 2.62M | 10.72 | 12.03 | 0.393 | worse + costlier |
 | **`yolo11n_800`** | **0.534** | **0.273** | **2.62M** | **6.67** | **10.57** | **0.430** | **SELECTED** |
-| `combined_800` | — | — | — | — | — | — | Kaggle run cancelled; no artifacts |
+| `combined_800` † | 0.479 | 0.243 | 2.68M | 14.61 | 25.23 | not logged | worse + costliest; post-freeze re-run |
 
 Artifacts: `results/week5_official_outputs/`.
+
+† `combined_800` was cancelled before the selection was locked. It was re-run on 2026-12-16 for the portfolio, after the freeze and the one-shot test. It is validation-only and played no part in this decision. It trained at physical batch 4 (Ultralytics auto-halved it after an OOM; others used 16; all accumulate to an effective batch of 64) across three resumed Kaggle sessions. Details: `results/week5_official_outputs/combined_800/seed_0/README.md`.
 
 ## Final decision
 
@@ -26,8 +28,9 @@ Artifacts: `results/week5_official_outputs/`.
 - **Rationale:** Only completed single-factor change that beats the control on validation
   mAP@0.5. Also best D40 AP@0.5 (0.430). Params unchanged vs control; GFLOPs similar;
   T4 latency ~10.6 ms. P2 and attention both hurt accuracy and increase compute.
-- **Combined model:** Not available — Kaggle job cancelled with empty outputs; no time to
-  re-run. Documented as incomplete; research question still answered for single-factor changes.
+- **Combined model:** Not available at decision time (Kaggle job cancelled with empty outputs).
+  The later portfolio re-run reached val mAP@0.5 **0.479**, below every single-factor run, so it
+  would not have changed this selection.
 - **Test used for selection:** false
 
 ## Caveats (say in demo)

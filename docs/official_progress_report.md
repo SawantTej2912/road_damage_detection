@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-13  
 **Status:** Official pipeline + baselines + Week 5 ablations complete. **Selected YOLO11n@800**
-(val mAP@0.5 **0.534**). Combined cancelled. **Frozen test complete:** test mAP@0.5 **0.530**,
+(val mAP@0.5 **0.534**). Combined cancelled, then re-run post-freeze (val 0.479, validation-only). **Frozen test complete:** test mAP@0.5 **0.530**,
 conf locked on val at **0.05**. See `docs/final_official_results.md` and
 `results/official_rdd2022/week6/`.
 
@@ -125,9 +125,9 @@ Control = YOLO11n Week 4 (val mAP@0.5 **0.524**). Seed 0, 50 epochs, T4.
 | `yolo11n_p2_640` | done | 0.503 | 0.258 | 0.395 | worse |
 | `yolo11n_attention_640` | done | 0.501 | 0.254 | 0.393 | worse |
 | **`yolo11n_800`** | **SELECTED** | **0.534** | **0.273** | **0.430** | only single-factor win |
-| `combined_800` | cancelled | — | — | — | empty Kaggle outputs |
+| `combined_800` | post-freeze re-run | 0.479 | 0.243 | not logged | worse + costliest; batch 4 (OOM auto-halve); see `CONTEXT.md` §8 |
 
-**Selection:** `yolo11n_800` (docs/week5_model_selection_decision.md). Combined not re-run (time).  
+**Selection:** `yolo11n_800` (docs/week5_model_selection_decision.md). Combined was re-run after the freeze (2026-12-16); it does not change the selection.  
 Artifacts: `results/week5_official_outputs/` · slides pack: `presentation/figures_official/`.
 
 
@@ -147,6 +147,7 @@ Full write-up: `docs/final_official_results.md`. Slides: `presentation/DATA255_W
 |---|---|
 | Archive YOLOv8n / YOLO11n@640 `best.pt` for baseline *test* comparison | optional (val metrics already reported) |
 | Full-split country census (current = 2k-image sample) | optional |
-| Additional seeds (1, 2) / combined@800 re-run | optional |
+| Additional seeds (1, 2) | optional |
+| combined@800 re-run | done 2026-12-16 (val 0.479, validation-only) |
 
 Team status notes live on branch `team-kit` (not part of submission).

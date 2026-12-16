@@ -1,0 +1,10 @@
+{
+  "experiment": "combined_800",
+  "seed": 0,
+  "status": "needs_resume",
+  "session_hours": 11.25,
+  "budget_stop": true,
+  "returncode": -2,
+  "last_epoch_index": 21,
+  "resume_checkpoint": "/kaggle/working/resume/last.pt"
+}

@@ -1,0 +1,22 @@
+{
+  "command": "python scripts/train_week5_ablation.py --experiment combined_800 --epochs 50 --imgsz 800 --batch 8 --seed 0 --workers 2 --device 0 --resume /tmp/road-damage-detection/results/official_rdd2022/week5/combined_800/seed_0/train/weights/last.pt",
+  "argv": [
+    "scripts/train_week5_ablation.py",
+    "--experiment",
+    "combined_800",
+    "--epochs",
+    "50",
+    "--imgsz",
+    "800",
+    "--batch",
+    "8",
+    "--seed",
+    "0",
+    "--workers",
+    "2",
+    "--device",
+    "0",
+    "--resume",
+    "/tmp/road-damage-detection/results/official_rdd2022/week5/combined_800/seed_0/train/weights/last.pt"
+  ]
+}
