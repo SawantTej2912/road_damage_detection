@@ -2,7 +2,7 @@
 
 **Author:** Tejas Sawant  
 **Repo:** https://github.com/SawantTej2912/road_damage_detection  
-**Last updated:** 2026-12-16  
+**Last updated:** 2026-12-17  
 
 This is the **only** project context file. Use it as the full story from data setup through frozen test and portfolio packaging.
 
@@ -14,7 +14,7 @@ This is the **only** project context file. Use it as the full story from data se
 |------|--------|
 | Task | Detect D00 / D10 / D20 / D40 on official **RDD2022** |
 | Research question | From YOLO11n, which single change helps most per cost: **P2 head**, **neck attention**, or **800 px input**? |
-| Answer | **800 px** (val mAP@0.5 **0.534**). P2 and attention lost to the control. Combined P2+attention@800 (portfolio re-run) reached val **0.479**: worse than every single-factor run, at about 2× GFLOPs and 2.4× latency. |
+| Answer | **800 px** (val mAP@0.5 **0.534**). P2 and attention lost to the control. Combined P2+attention@800 (portfolio re-run) reached val **0.479**: worse than every single-factor run, at about 2× GFLOPs and 2.4× latency. A later model swap, **YOLO26n@800**, reached val **0.562** at similar cost (post-freeze, validation-only; §8). |
 | Frozen test | **0.530** mAP@0.5 after validation-only selection |
 | Conf lock | **0.05** (chosen on validation; never tuned on test) |
 | Efficiency | 2.61M params · 6.57 GFLOPs · **9.91 ms** T4 (frozen eval) |
@@ -63,9 +63,10 @@ Recipe (official runs): Ultralytics, COCO-pretrained, AMP, T4, **50 epochs**, se
 | YOLO11n + P2 @640 | 0.503 | worse + costlier |
 | YOLO11n + attention @640 | 0.501 | worse + costlier |
 | **YOLO11n @800** | **0.534** | **SELECTED** |
-| Combined P2+attn @800 | 0.479 | worse + costliest; cancelled in the course, re-run later for the portfolio (§8) |
+| Combined P2+attn @800 | 0.479 | worse + costliest; cancelled in the course, re-run later for the portfolio (§8a) |
+| YOLO26n @800 (model swap) | 0.562 | post-freeze portfolio follow-up, not a course candidate (§8b) |
 
-Selection rule: highest validation mAP@0.5 among completed seed-0 runs. **Test not used.** The combined re-run finished after the freeze and would not have changed the selection.
+Selection rule: highest validation mAP@0.5 among completed seed-0 runs. **Test not used.** The combined re-run finished after the freeze and would not have changed the selection. YOLO26n@800 also came after the freeze. It is better on validation, but it was never a candidate, so the selection and the frozen test stay as they are.
 
 ### Phase D — Freeze + conf lock + one-shot test
 1. Lock selected checkpoint: `yolo11n_800`.  
@@ -95,6 +96,7 @@ Selection rule: highest validation mAP@0.5 among completed seed-0 runs. **Test n
 | YOLO11n + attention | 640 | 0.501 | 0.254 | 2.62 | 0.393 |
 | **YOLO11n** | **800** | **0.534** | **0.273** | **2.61** | **0.430** |
 | YOLO11n + P2 + attention | 800 | 0.479 | 0.243 | 2.68 | not logged |
+| YOLO26n (post-freeze) | 800 | 0.562 | 0.290 | 2.57 | 0.470 |
 
 ### Frozen eval (selected YOLO11n@800, conf 0.05)
 
@@ -169,12 +171,14 @@ Raw RDD2022 images and `*.pt` weights are **gitignored**. Download data separate
 2. Selection + conf lock on **validation only**.  
 3. Test is **one-shot** after freeze — no shopping.  
 4. Always label numbers as **validation** or **test**.  
-5. Do not invent seed 1–2 / OOD / ONNX results. Combined@800 exists as a **validation-only**, post-freeze follow-up (0.479); it was never tested and never selected.  
+5. Do not invent seed 1–2 / OOD / ONNX results. Combined@800 (0.479) and YOLO26n@800 (0.562) exist as **validation-only**, post-freeze follow-ups; neither was tested or selected. Do not present YOLO26n as the selected model or quote a test number for it.  
 6. This portfolio has **no teammate contribution split** — single author attribution.
 
 ---
 
-## 8. Combined follow-up (portfolio)
+## 8. Post-freeze follow-ups (portfolio)
+
+### 8a. Combined P2 + attention @800
 
 The `combined_800` run (P2 + attention @ 800, seed 0, 50 epochs, T4) was cancelled during the course. It was re-run afterwards for the portfolio. **Validation only**, after the freeze; the test split was never used.
 
@@ -193,6 +197,30 @@ The `combined_800` run (P2 + attention @ 800, seed 0, 50 epochs, T4) was cancell
 - Per-class AP not logged; Ultralytics 8.4.240 vs 8.4.234.
 
 Provenance: `results/week5_official_outputs/combined_800/seed_0/README.md`.
+
+### 8b. YOLO26n @800 (model swap)
+
+Same recipe as the selected YOLO11n@800 (800 px, batch 16, 50 epochs, seed 0, optimizer=auto → MuSGD, same augmentation); only the model changes to COCO-pretrained YOLO26n. One T4 session on 2026-12-17. **Validation only**, after the freeze; the test split was never used.
+
+| Validation | YOLO11n @800 (selected) | YOLO26n @800 |
+|---|---:|---:|
+| mAP@0.5 | 0.534 | **0.562** |
+| mAP@0.5:0.95 | 0.273 | **0.290** |
+| Precision / Recall | 0.595 / 0.499 | **0.614 / 0.528** |
+| AP@0.5 D00 / D10 / D20 / D40 | 0.546 / 0.506 / 0.655 / 0.430 | **0.567 / 0.535 / 0.675 / 0.470** |
+| Params / GFLOPs* | 2.62M / 6.67 | 2.57M / 6.24 |
+| Latency* (T4) | 10.57 ms | 10.68 ms |
+
+\* Week 5 training-run profiler for both rows (not the 9.91 ms frozen benchmark).
+
+**Reading:** a newer nano model at the same resolution and cost gave the largest gain in the project (+0.028 mAP@0.5), and the biggest per-class gain is on the weak D40 class (+0.040). It led YOLO11n@800 at every epoch (by 0.03–0.05 from epoch 5 on, narrowing to about 0.03 by epoch 50). Changing the model family helped more than adding modules (P2, attention) to YOLO11n.
+
+**Disclose with the number:**
+- Seed 0 only; validation only. No test number exists for YOLO26n, and the official course result stays YOLO11n@800 (test 0.530).
+- Ultralytics 8.4.244 (selected run: 8.4.234). Trained on a teammate's Kaggle GPU quota.
+- It gained only 0.005 over its last 10 epochs (other runs gained 0.010–0.014), so longer training is likely to help less than it would for YOLO11n.
+
+Provenance: `results/week5_official_outputs/yolo26n_800/seed_0/README.md`.
 
 ## 9. Quick commands
 
