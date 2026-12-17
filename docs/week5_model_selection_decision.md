@@ -15,13 +15,16 @@ seed-0 runs. Accuracy-per-cost also considered. Test split was **not** used.
 | `yolo11n_attention_640` | 0.501 | 0.254 | 2.62M | 10.72 | 12.03 | 0.393 | worse + costlier |
 | **`yolo11n_800`** | **0.534** | **0.273** | **2.62M** | **6.67** | **10.57** | **0.430** | **SELECTED** |
 | `combined_800` † | 0.479 | 0.243 | 2.68M | 14.61 | 25.23 | not logged | worse + costliest; post-freeze re-run |
+| `yolo26n_640` ‡ | 0.536 | 0.274 | 2.57M | 6.24 | 10.96 | 0.437 | post-freeze follow-up; not a candidate |
 | `yolo26n_800` ‡ | 0.562 | 0.290 | 2.57M | 6.24 | 10.68 | 0.470 | post-freeze follow-up; not a candidate |
 
 Artifacts: `results/week5_official_outputs/`.
 
 † `combined_800` was cancelled before the selection was locked. It was re-run on 2026-12-16 for the portfolio, after the freeze and the one-shot test. It is validation-only and played no part in this decision. It trained at physical batch 4 (Ultralytics auto-halved it after an OOM; others used 16; all accumulate to an effective batch of 64) across three resumed Kaggle sessions. Details: `results/week5_official_outputs/combined_800/seed_0/README.md`.
 
-‡ `yolo26n_800` is a model-family swap trained on 2026-12-17, after the freeze and the one-shot test, with the same recipe as `yolo11n_800`. It is validation-only and was not a candidate in this decision. It beats `yolo11n_800` on validation, but the locked selection and the frozen test result stay as they are. Details: `results/week5_official_outputs/yolo26n_800/seed_0/README.md`.
+‡ `yolo26n_800` and `yolo26n_640` are model-family swaps trained on 2026-12-17, after the freeze and the one-shot test, with the same recipe as `yolo11n_800` (the 640 run differs only in imgsz). They are validation-only and were not candidates in this decision. `yolo26n_800` beats `yolo11n_800` on validation, but the locked selection and the frozen test result stay as they are. Details: `results/week5_official_outputs/yolo26n_800/seed_0/README.md` and `yolo26n_640/seed_0/README.md`.
+
+Note on the GFLOPs column: the training-run profiler takes GFLOPs from `model.info()`, which reports them at a 640 px input for every row, whatever the training size. That is why `yolo26n_640` and `yolo26n_800` show the same value.
 
 ## Final decision
 

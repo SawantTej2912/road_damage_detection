@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-17  
 **Status:** Official pipeline + baselines + Week 5 ablations complete. **Selected YOLO11n@800**
-(val mAP@0.5 **0.534**). Combined cancelled, then re-run post-freeze (val 0.479, validation-only). Post-freeze YOLO26n@800 follow-up: val 0.562 (validation-only, not selected, no test number). **Frozen test complete:** test mAP@0.5 **0.530**,
+(val mAP@0.5 **0.534**). Combined cancelled, then re-run post-freeze (val 0.479, validation-only). Post-freeze YOLO26n follow-ups: val 0.562 @800 and 0.536 @640 (validation-only, not selected, no test number). **Frozen test complete:** test mAP@0.5 **0.530**,
 conf locked on val at **0.05**. See `docs/final_official_results.md` and
 `results/official_rdd2022/week6/`.
 
@@ -126,9 +126,10 @@ Control = YOLO11n Week 4 (val mAP@0.5 **0.524**). Seed 0, 50 epochs, T4.
 | `yolo11n_attention_640` | done | 0.501 | 0.254 | 0.393 | worse |
 | **`yolo11n_800`** | **SELECTED** | **0.534** | **0.273** | **0.430** | only single-factor win |
 | `combined_800` | post-freeze re-run | 0.479 | 0.243 | not logged | worse + costliest; batch 4 (OOM auto-halve); see `CONTEXT.md` §8a |
+| `yolo26n_640` | post-freeze follow-up | 0.536 | 0.274 | 0.437 | model swap at 640; same recipe as `yolo26n_800` except imgsz; validation-only; see `CONTEXT.md` §8b |
 | `yolo26n_800` | post-freeze follow-up | 0.562 | 0.290 | 0.470 | model swap, same recipe as `yolo11n_800`; validation-only; see `CONTEXT.md` §8b |
 
-**Selection:** `yolo11n_800` (docs/week5_model_selection_decision.md). Combined was re-run after the freeze (2026-12-16); it does not change the selection. YOLO26n@800 (2026-12-17) is also post-freeze and does not change it either.  
+**Selection:** `yolo11n_800` (docs/week5_model_selection_decision.md). Combined was re-run after the freeze (2026-12-16); it does not change the selection. YOLO26n@800 and YOLO26n@640 (2026-12-17) are also post-freeze and do not change it either.  
 Artifacts: `results/week5_official_outputs/` · slides pack: `presentation/figures_official/`.
 
 
@@ -151,5 +152,6 @@ Full write-up: `docs/final_official_results.md`. Slides: `presentation/DATA255_W
 | Additional seeds (1, 2) | optional |
 | combined@800 re-run | done 2026-12-16 (val 0.479, validation-only) |
 | YOLO26n@800 follow-up | done 2026-12-17 (val 0.562, validation-only) |
+| YOLO26n@640 follow-up | done 2026-12-17 (val 0.536, validation-only) |
 
 Team status notes live on branch `team-kit` (not part of submission).

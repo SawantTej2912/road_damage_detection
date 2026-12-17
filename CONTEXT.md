@@ -14,7 +14,7 @@ This is the **only** project context file. Use it as the full story from data se
 |------|--------|
 | Task | Detect D00 / D10 / D20 / D40 on official **RDD2022** |
 | Research question | From YOLO11n, which single change helps most per cost: **P2 head**, **neck attention**, or **800 px input**? |
-| Answer | **800 px** (val mAP@0.5 **0.534**). P2 and attention lost to the control. Combined P2+attention@800 (portfolio re-run) reached val **0.479**: worse than every single-factor run, at about 2× GFLOPs and 2.4× latency. A later model swap, **YOLO26n@800**, reached val **0.562** at similar cost (post-freeze, validation-only; §8). |
+| Answer | **800 px** (val mAP@0.5 **0.534**). P2 and attention lost to the control. Combined P2+attention@800 (portfolio re-run) reached val **0.479**: worse than every single-factor run, at about 2× GFLOPs and 2.4× latency. A later model swap, **YOLO26n@800**, reached val **0.562** at similar cost; YOLO26n@640 reached 0.536 (post-freeze, validation-only; §8b). |
 | Frozen test | **0.530** mAP@0.5 after validation-only selection |
 | Conf lock | **0.05** (chosen on validation; never tuned on test) |
 | Efficiency | 2.61M params · 6.57 GFLOPs · **9.91 ms** T4 (frozen eval) |
@@ -65,6 +65,7 @@ Recipe (official runs): Ultralytics, COCO-pretrained, AMP, T4, **50 epochs**, se
 | **YOLO11n @800** | **0.534** | **SELECTED** |
 | Combined P2+attn @800 | 0.479 | worse + costliest; cancelled in the course, re-run later for the portfolio (§8a) |
 | YOLO26n @800 (model swap) | 0.562 | post-freeze portfolio follow-up, not a course candidate (§8b) |
+| YOLO26n @640 (model swap) | 0.536 | post-freeze portfolio follow-up, not a course candidate (§8b) |
 
 Selection rule: highest validation mAP@0.5 among completed seed-0 runs. **Test not used.** The combined re-run finished after the freeze and would not have changed the selection. YOLO26n@800 also came after the freeze. It is better on validation, but it was never a candidate, so the selection and the frozen test stay as they are.
 
@@ -96,6 +97,7 @@ Selection rule: highest validation mAP@0.5 among completed seed-0 runs. **Test n
 | YOLO11n + attention | 640 | 0.501 | 0.254 | 2.62 | 0.393 |
 | **YOLO11n** | **800** | **0.534** | **0.273** | **2.61** | **0.430** |
 | YOLO11n + P2 + attention | 800 | 0.479 | 0.243 | 2.68 | not logged |
+| YOLO26n (post-freeze) | 640 | 0.536 | 0.274 | 2.57 | 0.437 |
 | YOLO26n (post-freeze) | 800 | 0.562 | 0.290 | 2.57 | 0.470 |
 
 ### Frozen eval (selected YOLO11n@800, conf 0.05)
@@ -171,7 +173,7 @@ Raw RDD2022 images and `*.pt` weights are **gitignored**. Download data separate
 2. Selection + conf lock on **validation only**.  
 3. Test is **one-shot** after freeze — no shopping.  
 4. Always label numbers as **validation** or **test**.  
-5. Do not invent seed 1–2 / OOD / ONNX results. Combined@800 (0.479) and YOLO26n@800 (0.562) exist as **validation-only**, post-freeze follow-ups; neither was tested or selected. Do not present YOLO26n as the selected model or quote a test number for it.  
+5. Do not invent seed 1–2 / OOD / ONNX results. Combined@800 (0.479), YOLO26n@800 (0.562) and YOLO26n@640 (0.536) exist as **validation-only**, post-freeze follow-ups; none was tested or selected. Do not present YOLO26n as the selected model or quote a test number for it.  
 6. This portfolio has **no teammate contribution split** — single author attribution.
 
 ---
@@ -198,7 +200,7 @@ The `combined_800` run (P2 + attention @ 800, seed 0, 50 epochs, T4) was cancell
 
 Provenance: `results/week5_official_outputs/combined_800/seed_0/README.md`.
 
-### 8b. YOLO26n @800 (model swap)
+### 8b. YOLO26n @800 and @640 (model swap)
 
 Same recipe as the selected YOLO11n@800 (800 px, batch 16, 50 epochs, seed 0, optimizer=auto → MuSGD, same augmentation); only the model changes to COCO-pretrained YOLO26n. One T4 session on 2026-12-17. **Validation only**, after the freeze; the test split was never used.
 
@@ -208,10 +210,10 @@ Same recipe as the selected YOLO11n@800 (800 px, batch 16, 50 epochs, seed 0, op
 | mAP@0.5:0.95 | 0.273 | **0.290** |
 | Precision / Recall | 0.595 / 0.499 | **0.614 / 0.528** |
 | AP@0.5 D00 / D10 / D20 / D40 | 0.546 / 0.506 / 0.655 / 0.430 | **0.567 / 0.535 / 0.675 / 0.470** |
-| Params / GFLOPs* | 2.62M / 6.67 | 2.57M / 6.24 |
+| Params / GFLOPs @640* | 2.62M / 6.67 | 2.57M / 6.24 |
 | Latency* (T4) | 10.57 ms | 10.68 ms |
 
-\* Week 5 training-run profiler for both rows (not the 9.91 ms frozen benchmark).
+\* Week 5 training-run profiler for both rows (not the 9.91 ms frozen benchmark). The profiler's GFLOPs come from `model.info()`, which reports them at a 640 px input for every run, whatever the training size.
 
 **Reading:** a newer nano model at the same resolution and cost gave the largest gain in the project (+0.028 mAP@0.5), and the biggest per-class gain is on the weak D40 class (+0.040). It led YOLO11n@800 at every epoch (by 0.03–0.05 from epoch 5 on, narrowing to about 0.03 by epoch 50). Changing the model family helped more than adding modules (P2, attention) to YOLO11n.
 
@@ -221,6 +223,21 @@ Same recipe as the selected YOLO11n@800 (800 px, batch 16, 50 epochs, seed 0, op
 - It gained only 0.005 over its last 10 epochs (other runs gained 0.010–0.014), so longer training is likely to help less than it would for YOLO11n.
 
 Provenance: `results/week5_official_outputs/yolo26n_800/seed_0/README.md`.
+
+**Model × resolution grid** (validation mAP@0.5, seed 0). YOLO26n@640 uses the same recipe as YOLO26n@800 except imgsz (one T4 session, 2026-12-17):
+
+| | 640 px | 800 px | 800 − 640 |
+|---|---:|---:|---:|
+| YOLO11n | 0.524 | 0.534 | +0.010 |
+| YOLO26n | 0.536 | 0.562 | +0.026 |
+| YOLO26n − YOLO11n | +0.012 | +0.028 | |
+
+- 800 px helps YOLO26n too, and by more than it helps YOLO11n. YOLO26n@800 led YOLO26n@640 at every epoch from epoch 5 on.
+- The model swap also helps more at 800 px than at 640. The best combination is the newer model at the higher resolution.
+- YOLO26n@640 (0.536; mAP@0.5:0.95 0.274; D40 0.437) roughly matches the selected YOLO11n@800 at a smaller input size.
+- Disclose: the YOLO11n@640 control trained at batch 32 and patience 20; the other three cells used batch 16 and patience 30. All runs accumulate to an effective batch of 64, and no run stopped early. Seed 0 only, so treat the +0.010 vs +0.026 difference as indicative.
+
+Provenance: `results/week5_official_outputs/yolo26n_640/seed_0/README.md`.
 
 ## 9. Quick commands
 
