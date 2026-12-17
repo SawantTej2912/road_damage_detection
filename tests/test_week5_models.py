@@ -79,6 +79,7 @@ class TestWeek5Registry(unittest.TestCase):
             "yolo11n_attention_640",
             "yolo11n_800",
             "combined_800",
+            "yolo26n_800",
         }
         self.assertEqual(set(MODEL_REGISTRY.keys()), expected)
         for e in expected:
@@ -99,6 +100,7 @@ class TestWeek5Configs(unittest.TestCase):
     def test_week5_configs_share_split(self):
         configs = list((ROOT / "configs").glob("week5_*.yaml"))
         self.assertEqual(len(configs), 5)
+        configs += list((ROOT / "configs").glob("followup_*.yaml"))
         for path in configs:
             cfg = yaml.safe_load(path.read_text(encoding="utf-8"))
             self.assertEqual(cfg.get("data"), "configs/rdd2022.yaml", path.name)

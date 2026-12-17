@@ -45,6 +45,7 @@ EXPERIMENT_CONFIGS = {
     "yolo11n_attention_640": "configs/week5_yolo11n_attention_640.yaml",
     "yolo11n_800": "configs/week5_yolo11n_800.yaml",
     "combined_800": "configs/week5_combined_800.yaml",
+    "yolo26n_800": "configs/followup_yolo26n_800.yaml",  # post-freeze follow-up
 }
 
 

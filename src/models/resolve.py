@@ -46,6 +46,14 @@ MODEL_REGISTRY: dict[str, dict] = {
         "factors": ["p2", "attention", "imgsz_800"],
         "architecture": "P2 Detect + C2PSA@P3; input 800",
     },
+    # Post-freeze portfolio follow-up (validation only), not part of the course ablation.
+    "yolo26n_800": {
+        "model": "yolo26n.pt",
+        "label": "YOLO26n @ 800px",
+        "imgsz_default": 800,
+        "factors": ["yolo26n", "imgsz_800"],
+        "architecture": "stock YOLO26n (end-to-end / NMS-free head); input 800",
+    },
 }
 
 # Alias stub YAML paths from Week 2 to implemented files
