@@ -80,6 +80,7 @@ class TestWeek5Registry(unittest.TestCase):
             "yolo11n_800",
             "combined_800",
             "yolo26n_800",
+            "yolo26n_640",
         }
         self.assertEqual(set(MODEL_REGISTRY.keys()), expected)
         for e in expected:

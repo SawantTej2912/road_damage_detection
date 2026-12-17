@@ -54,6 +54,13 @@ MODEL_REGISTRY: dict[str, dict] = {
         "factors": ["yolo26n", "imgsz_800"],
         "architecture": "stock YOLO26n (end-to-end / NMS-free head); input 800",
     },
+    "yolo26n_640": {
+        "model": "yolo26n.pt",
+        "label": "YOLO26n @ 640px",
+        "imgsz_default": 640,
+        "factors": ["yolo26n"],
+        "architecture": "stock YOLO26n (end-to-end / NMS-free head); input 640",
+    },
 }
 
 # Alias stub YAML paths from Week 2 to implemented files
