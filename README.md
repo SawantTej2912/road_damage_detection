@@ -1,7 +1,7 @@
 # Road Damage Detection with Lightweight YOLO
 
 [![tests](https://github.com/SawantTej2912/road_damage_detection/actions/workflows/tests.yml/badge.svg)](https://github.com/SawantTej2912/road_damage_detection/actions/workflows/tests.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 [![Live demo](https://img.shields.io/badge/live%20demo-Hugging%20Face-ffcc4d)](https://huggingface.co/spaces/SawantTej/road-damage-detection)
 [![Weights](https://img.shields.io/badge/weights-Hugging%20Face-ffcc4d)](https://huggingface.co/SawantTej/road-damage-yolo)
 
@@ -111,6 +111,6 @@ Limitations called out in the report: single seed, shortened epoch budget vs. an
 
 ## License / attribution
 
-Code: [MIT](LICENSE).  
+Code: [AGPL-3.0](LICENSE), matching [Ultralytics](https://github.com/ultralytics/ultralytics), which the training, evaluation and demo code build on. The published weights and the live demo use the same license.  
 RDD2022 remains under its own Figshare / CRDDC terms (CC BY 4.0 on the Figshare record).  
 YOLO training uses the [Ultralytics](https://docs.ultralytics.com/) stack.

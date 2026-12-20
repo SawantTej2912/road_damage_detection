@@ -164,7 +164,7 @@ docs/archive/              ← week-by-week working notes (contain fixture numbe
 figures/readme/            ← README hero + model chart (scripts/make_readme_hero.py, make_readme_figures.py)
 figures/archive/           ← legacy Week 4–6 figures, mostly fixture-based (do not cite)
 .github/workflows/         ← CI: pytest on every push
-LICENSE                    ← MIT
+LICENSE                    ← AGPL-3.0 (matches Ultralytics; same for the HF weights and Space)
 space/                     ← in-browser demo deployed as the HF Space (§10); space/models/ is gitignored
 docs/AUTHOR.md             ← Tejas Sawant
 docs/AI_use.md             ← AI assistance disclosure
