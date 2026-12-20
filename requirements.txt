@@ -24,3 +24,5 @@ torchvision>=0.15.0
 ultralytics>=8.0.0,<9.0.0
 # Demo UI (dashboard/app.py)
 streamlit>=1.30.0
+# pyarrow 24+ requires NumPy 2, which conflicts with the numpy<2 pin above
+pyarrow<24

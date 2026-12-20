@@ -2,7 +2,7 @@
 
 **Author:** Tejas Sawant  
 **Repo:** https://github.com/SawantTej2912/road_damage_detection  
-**Last updated:** 2026-12-17  
+**Last updated:** 2026-12-20  
 
 This is the **only** project context file. Use it as the full story from data setup through frozen test and portfolio packaging.
 
@@ -78,7 +78,7 @@ Selection rule: highest validation mAP@0.5 among completed seed-0 runs. **Test n
 4. Package error sample + efficiency under official week-6 artifacts.
 
 ### Phase E — Demo, report, portfolio
-- Streamlit demo: `./run_demo.sh`  
+- Streamlit demo: `./run_demo.sh` (setup in §9)  
 - Deck: `presentation/DATA255_Week7_Road_Damage_Detection.pptx`  
 - Report: `report/report.tex` + `report/report_assets/`  
 - This repo is the **solo portfolio** publish of the completed project.
@@ -239,14 +239,33 @@ Provenance: `results/week5_official_outputs/yolo26n_800/seed_0/README.md`.
 
 Provenance: `results/week5_official_outputs/yolo26n_640/seed_0/README.md`.
 
-## 9. Quick commands
+## 9. Setup and quick commands
 
 ```bash
 git clone https://github.com/SawantTej2912/road_damage_detection.git
 cd road_damage_detection
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-./run_demo.sh
+pip install -r requirements-lock.txt -r requirements.txt   # lock = exact versions of the verified environment
+python -m pytest -q tests                                  # 29 pass, 2 skip (legacy fixture not present)
+./run_demo.sh                                              # Streamlit on http://localhost:8501
 ```
+
+- `run_demo.sh` uses `.venv/` in the repo root by default; set `RDD_DEMO_VENV` to point at another environment.
+- `requirements-lock.txt` pins the training stack (torch 2.15.0, ultralytics 8.4.219, numpy 1.26.4). It does not cover the demo, so `requirements.txt` pins `pyarrow<24`: pyarrow 24+ needs NumPy 2 and breaks the demo's tables (Dataset explorer, Results, Pipeline status).
+- Verified on macOS (Python 3.13, Apple MPS) on 2026-12-20: tests pass, all five checkpoints below load and predict, and all five demo pages render.
+
+### What is not in git
+
+| Item | Where it lives | Notes |
+|---|---|---|
+| RDD2022 images / labels | Kaggle (training and eval ran there) | `data/` holds only the split CSVs; get the raw data from Figshare (§1) to retrain or re-evaluate locally |
+| Checkpoints (`*.pt`) | Author's machine, at `results/week5_official_outputs/<run>/seed_0/train/weights/` | Present: `yolo11n_800` (selected; `best.pt`), `yolo11n_attention_640`, `combined_800`, `yolo26n_800`, `yolo26n_640`. Missing: `yolo11n_p2_640` and the Week 3/4 baselines (YOLOv8n, YOLO11n @640); recover them from the Kaggle run outputs if needed |
+| `yolo11n_attention_640_seed0.zip` | Author's machine, `results/week5_official_outputs/yolo11n_attention_640/` | Original Kaggle output bundle (results + weights) |
+| Raw Kaggle session logs | Author's machine, `results/week5_official_outputs/<run>/seed_0/**/kaggle*_log.txt.gz` (gitignored) | Full stdout of the combined_800 and YOLO26n sessions; the metrics are already in each run's `results.csv` / `metrics.json` |
+| Course submission PDFs | Author's machine, `report/course_submission/` (gitignored) | Final report and presentation as submitted for the course |
+
+The demo finds checkpoints under `results/week5_official_outputs/` on its own; with none present it still shows the packaged metrics.
+
+---
 
 More detail lives in `docs/` if you need week-by-week archaeology; **start here** for anything that must stay consistent with the published story.

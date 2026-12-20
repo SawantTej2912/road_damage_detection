@@ -54,3 +54,8 @@ access_token
 **/access token
 api_key
 .kaggle/
+
+# Course submission copies (contain course-team material; keep local)
+report/course_submission/
+# Raw Kaggle session logs (kept local; see each run README)
+results/week5_official_outputs/**/kaggle*_log.txt.gz
