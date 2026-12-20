@@ -15,8 +15,8 @@
 | ID | Issue | Evidence | Status | Action taken | Remaining action |
 |---|---|---|---|---|---|
 | A1 | **All Weeks 3–7 results use a synthetic fixture, not RDD2022.** | `data/processed/RDD2022_yolo/manifest.csv` `source_image` points to `data/fixture/RDD2022/`. | Data: **Resolved** (2026-11-26). Results: **Open: blocked** (needs GPU training) | Official RDD2022 downloaded, audited, converted, split and validated (section H). The active pipeline now defaults to official data; fixture results are marked LEGACY (`results/LEGACY_FIXTURE_RESULTS.md`). | Train and evaluate on official data (F2–F4). |
-| A2 | Week 5 and Week 6 reports described fixture-based results as if RDD2022. | `docs/week5_ablation_report.md` said "limited RDD2022 subsets". | Resolved | Wording corrected in `scripts/write_week5_decision.py` and regenerated. | None for this item. |
-| A3 | Class-distribution figure described the wrong set. | `figures/class_distribution.png` and the packaged copy show 108/123/110/102 (443 boxes). These are Week 1 audit counts on raw fixture XMLs, including China_Drone. The modeling set has 93/105/103/87 (388 boxes). | Resolved | New `scripts/plot_modeling_set_classes.py` writes `figures/class_distribution_modeling_set.png` from `results/week3/dataset_validation.json`. The packaging script now copies that figure, and the mislabeled copy was removed from `figures/final/`. | None. The audit figure `figures/class_distribution.png` is still the raw-audit figure; its title should not be cited as the modeling set. |
+| A2 | Week 5 and Week 6 reports described fixture-based results as if RDD2022. | `docs/archive/week5_ablation_report.md` said "limited RDD2022 subsets". | Resolved | Wording corrected in `scripts/write_week5_decision.py` and regenerated. | None for this item. |
+| A3 | Class-distribution figure described the wrong set. | `figures/class_distribution.png` and the packaged copy show 108/123/110/102 (443 boxes). These are Week 1 audit counts on raw fixture XMLs, including China_Drone. The modeling set has 93/105/103/87 (388 boxes). | Resolved | New `scripts/plot_modeling_set_classes.py` writes `figures/class_distribution_modeling_set.png` from `results/week3/dataset_validation.json`. The packaging script now copies that figure, and the mislabeled copy was removed from `figures/archive/final/`. | None. The audit figure `figures/class_distribution.png` is still the raw-audit figure; its title should not be cited as the modeling set. |
 | A4 | Audit and conversion unsupported-label counts differ. | Audit: D50 104, Repair 84 (`results/audit_summary.json`). Conversion: D50 94, Repair 75 (Week 3 notes). | Open (minor, not verified) | None. | Likely because the audit counts include China_Drone, which conversion excludes. Confirm by counting per country. |
 
 ---
@@ -47,7 +47,7 @@ Options that were considered:
 |---|---|---|---|---|---|
 | C1 | **Reproduction PASS is trivial.** All compared values are 0.0. | `results/week7/reproduction_results.csv` before this change: 9 of 9 PASS, all 0.0. | Resolved (flagged) | `scripts/reproduce_main_result.py` now detects an all-zero comparison, prints a warning, writes `degenerate_all_zero: true` to JSON, and puts a warning at the top of `docs/reproduction_report.md`. Re-run completed with the flag. | A non-degenerate reproduction needs real data. |
 | C2 | Week 7 checklist marked items "Pass" that were not verified. | Original `scripts/write_week7_docs.py` hardcoded "Pass" for figures, clean-environment README, docs checklist, and others. | Resolved | Checklist rows now show the actual status. Reproduction row is computed from `reproduction_results.csv`. | None for the checklist itself. Items still unverified are listed as such. |
-| C3 | Dataset YAML "fixed" claim was false. | `write_week7_docs.py` said `rdd2022.yaml` was changed to a relative path. `src/paths.py` writes an absolute path on purpose. | Resolved | Claim corrected in `docs/repository_audit.md` and the checklist. `configs/rdd2022.yaml` added to `.gitignore` because it is machine-generated. | None. A portable path is not possible with Ultralytics; the file is regenerated per machine by `check_environment.py` or `setup_environment.sh`. |
+| C3 | Dataset YAML "fixed" claim was false. | `write_week7_docs.py` said `rdd2022.yaml` was changed to a relative path. `src/paths.py` writes an absolute path on purpose. | Resolved | Claim corrected in `docs/archive/repository_audit.md` and the checklist. `configs/rdd2022.yaml` added to `.gitignore` because it is machine-generated. | None. A portable path is not possible with Ultralytics; the file is regenerated per machine by `check_environment.py` or `setup_environment.sh`. |
 | C4 | **Clean-environment install and tests not verified.** | No prior clean install. | Resolved | Created a fresh venv from `requirements.txt` on macOS (arm64). `python -m unittest discover -s tests -v`: **8 of 8 pass**. Reproduction script ran in that environment. | Run the same steps on Colab or Kaggle (see D1). |
 | C5 | Dependencies were not pinned. Earlier results used Ultralytics 8.4.189 and torch 2.14.1; the clean install gets 8.4.219 and torch 2.15.0. | `results/week6/final_run_manifest.json` software block vs. clean-environment `pip freeze`. | Resolved | `requirements-lock.txt` created from the verified clean environment (52 packages, torch 2.15.0, ultralytics 8.4.219, numpy 1.26.4, pandas 3.0.6). | Note the version drift in any write-up. Re-running with the lock may change the numerics slightly. |
 | C6 | Project `.venv` in the workspace has no torch installed. | `.venv/bin/python -c "import torch"` fails with `ModuleNotFoundError`. | Open (user action) | None. This environment was not modified. | Recreate with `bash scripts/setup_environment.sh` or use the clean venv pattern from `requirements-lock.txt`. |
@@ -63,14 +63,14 @@ All figures were reviewed by building contact sheets and inspecting them. Findin
 
 | Figure group | Finding | Status |
 |---|---|---|
-| `figures/final/precision_recall_curves.png`, `figures/week6/precision_recall_curves.png`, `figures/week4/*_BoxPR_curve.png` | Empty: all classes 0.000 AP; curve is flat at zero. | Resolved (caveat). Not informative until real data. |
-| `figures/week4/*confidence_analysis.png`, `figures/week4/*confidence_analysis`, `YOLOv8n` / `YOLO11n` sweeps | Flat at 0 for precision, recall, and mAP@0.5 across all thresholds. | Resolved (caveat). |
-| `figures/final/country_performance.png`, `figures/week6/country_performance.png` | Empty: bars have no values (Pending or 0 proxy recall). | Resolved (caveat). |
-| `figures/week5/training_curves.png` | Empty: 1 epoch. | Resolved (caveat). |
-| `figures/week6/confusion_matrix_tp_only.png` | All cells 0; colorbar runs -0.1 to 0.1. Not informative. | Resolved (caveat). |
-| `figures/week5/*`, `figures/final/ablation_map_comparison.png` | Single non-zero bar (baseline, ~8e-6) and zero bars for the rest. Axis scale shows 1e-6 units. | Resolved (caveat). |
-| `figures/final/false_positives.png`, `false_negatives.png`, `missed_small_objects.png`, `localization_errors.png`, `figures/week6/*` | Qualitative galleries show random coloured noise with box overlays: the synthetic fixture images are not road scenes. | Resolved (caveat). Do **not** use these in a presentation as evidence of road damage detection. |
-| `figures/week4/*confusion_matrix.png`, `figures/final/confusion_matrix.png` | Dominated by "background" column counts (thousands). Labels readable. | Resolved (caveat). |
+| `figures/archive/final/precision_recall_curves.png`, `figures/archive/week6/precision_recall_curves.png`, `figures/archive/week4/*_BoxPR_curve.png` | Empty: all classes 0.000 AP; curve is flat at zero. | Resolved (caveat). Not informative until real data. |
+| `figures/archive/week4/*confidence_analysis.png`, `figures/archive/week4/*confidence_analysis`, `YOLOv8n` / `YOLO11n` sweeps | Flat at 0 for precision, recall, and mAP@0.5 across all thresholds. | Resolved (caveat). |
+| `figures/archive/final/country_performance.png`, `figures/archive/week6/country_performance.png` | Empty: bars have no values (Pending or 0 proxy recall). | Resolved (caveat). |
+| `figures/archive/week5/training_curves.png` | Empty: 1 epoch. | Resolved (caveat). |
+| `figures/archive/week6/confusion_matrix_tp_only.png` | All cells 0; colorbar runs -0.1 to 0.1. Not informative. | Resolved (caveat). |
+| `figures/archive/week5/*`, `figures/archive/final/ablation_map_comparison.png` | Single non-zero bar (baseline, ~8e-6) and zero bars for the rest. Axis scale shows 1e-6 units. | Resolved (caveat). |
+| `figures/archive/final/false_positives.png`, `false_negatives.png`, `missed_small_objects.png`, `localization_errors.png`, `figures/archive/week6/*` | Qualitative galleries show random coloured noise with box overlays: the synthetic fixture images are not road scenes. | Resolved (caveat). Do **not** use these in a presentation as evidence of road damage detection. |
+| `figures/archive/week4/*confusion_matrix.png`, `figures/archive/final/confusion_matrix.png` | Dominated by "background" column counts (thousands). Labels readable. | Resolved (caveat). |
 | `figures/class_distribution_modeling_set.png` (new) | Correct and labeled (see A3). | Resolved |
 | Titles and axis labels | Present on all figures reviewed. Legends are small on the Week 5 and Week 6 figures. | Resolved for titles and labels |
 
@@ -83,7 +83,7 @@ All figures were reviewed by building contact sheets and inspecting them. Findin
 | ID | Issue | Evidence | Status | Action taken | Remaining action |
 |---|---|---|---|---|---|
 | E2 | AI disclosure present. | `docs/AI_use.md`. | Resolved | Contains the required text. | None. |
-| E3 | Progress report made claims that needed correction. | `docs/progress_report.md`. | Resolved | Updated with B1 to B5, C1 to C9, and the figure review. | None. |
+| E3 | Progress report made claims that needed correction. | `docs/archive/progress_report.md`. | Resolved | Updated with B1 to B5, C1 to C9, and the figure review. | None. |
 
 ---
 

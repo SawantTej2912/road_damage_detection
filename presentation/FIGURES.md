@@ -46,7 +46,7 @@ presentation/figures_official/
 
 ## Do not use
 
-- Anything under `results/week3`–`results/week7` or `figures/final/` / `tables/final/` as **official** RDD2022 performance (legacy synthetic fixture).
+- Anything under `results/week3`–`results/week7` or `figures/archive/final/` / `tables/final/` as **official** RDD2022 performance (legacy synthetic fixture).
 - Any fabricated combined-model score.
 - Test-set numbers (none exist yet).
 

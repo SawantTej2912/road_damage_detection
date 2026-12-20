@@ -156,7 +156,12 @@ presentation/              ← deck + figures_official/
 configs/                   ← experiment + final_evaluation_official.yaml
 scripts/ · src/            ← pipeline, train, eval
 dashboard/ · run_demo.sh   ← Streamlit demo
-docs/                      ← detailed week reports / protocols
+docs/                      ← protocols, dataset card, decisions, known issues
+docs/archive/              ← week-by-week working notes (contain fixture numbers; do not cite)
+figures/readme/            ← README hero + model chart (scripts/make_readme_hero.py, make_readme_figures.py)
+figures/archive/           ← legacy Week 4–6 figures, mostly fixture-based (do not cite)
+.github/workflows/         ← CI: pytest on every push
+LICENSE                    ← MIT
 docs/AUTHOR.md             ← Tejas Sawant
 docs/AI_use.md             ← AI assistance disclosure
 docs/final_official_results.md
