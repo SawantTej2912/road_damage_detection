@@ -59,3 +59,11 @@ api_key
 report/course_submission/
 # Raw Kaggle session logs (kept local; see each run README)
 results/week5_official_outputs/**/kaggle*_log.txt.gz
+
+# Local token files
+huggingface_key.txt
+*_key.txt
+
+# ONNX exports for the browser demo (regenerate with scripts/export_onnx.py; hosted on the HF Space and Hub)
+space/models/
+*.onnx

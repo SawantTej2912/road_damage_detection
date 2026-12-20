@@ -3,6 +3,7 @@
 **Author:** Tejas Sawant  
 **Repo:** https://github.com/SawantTej2912/road_damage_detection  
 **Last updated:** 2026-12-20  
+**Live demo:** https://huggingface.co/spaces/SawantTej/road-damage-detection (in-browser, §10) · **Weights:** https://huggingface.co/SawantTej/road-damage-yolo  
 
 This is the **only** project context file. Use it as the full story from data setup through frozen test and portfolio packaging.
 
@@ -19,7 +20,7 @@ This is the **only** project context file. Use it as the full story from data se
 | Conf lock | **0.05** (chosen on validation; never tuned on test) |
 | Efficiency | 2.61M params · 6.57 GFLOPs · **9.91 ms** T4 (frozen eval) |
 | Weak class | **D40** potholes |
-| Do not claim | Multi-seed, country-held-out OOD, bootstrap CIs, CPU/ONNX, deployment readiness |
+| Do not claim | Multi-seed, country-held-out OOD, bootstrap CIs, a CPU/ONNX benchmark beyond the browser demo timing (§10), deployment readiness |
 
 ---
 
@@ -78,7 +79,8 @@ Selection rule: highest validation mAP@0.5 among completed seed-0 runs. **Test n
 4. Package error sample + efficiency under official week-6 artifacts.
 
 ### Phase E — Demo, report, portfolio
-- Streamlit demo: `./run_demo.sh` (setup in §9)  
+- Live in-browser demo (Hugging Face Space, ONNX Runtime Web): §10  
+- Local Streamlit dashboard: `./run_demo.sh` (setup in §9)  
 - Deck: `presentation/DATA255_Week7_Road_Damage_Detection.pptx`  
 - Report: `report/report.tex` + `report/report_assets/`  
 - This repo is the **solo portfolio** publish of the completed project.
@@ -122,8 +124,9 @@ Selection rule: highest validation mAP@0.5 among completed seed-0 runs. **Test n
 |-------:|---------|
 | **9.91 ms** | Frozen Week-6 final-eval benchmark (official quote) |
 | **10.57 ms** | Week-5 ablation training-run timer (same model family, earlier log) |
+| **~230 ms** | Browser demo only: ONNX Runtime Web 1.31.1, WebAssembly, 1 thread, Chrome on an Apple M4; `session.run` time, median of warm runs on 6 example images (§10). Not a benchmark |
 
-Hardware for official numbers: Kaggle T4 · 10 warmup + 50 timed GPU iters. Not end-to-end camera latency; no CPU/ONNX.
+Hardware for official numbers: Kaggle T4 · 10 warmup + 50 timed GPU iters. Not end-to-end camera latency. The only CPU/ONNX number is the browser demo timing above.
 
 ---
 
@@ -141,7 +144,7 @@ Hardware for official numbers: Kaggle T4 · 10 warmup + 50 timed GPU iters. Not 
 2. **50 epochs** vs earlier 100-epoch sketch.  
 3. Split is leakage-controlled but **not** country-held-out.  
 4. No bootstrap CIs.  
-5. No CPU / ONNX latency.  
+5. No CPU / ONNX benchmark; the browser demo timing (§10) is one machine, one thread, 6 images.  
 6. Academic prototype — **not** deployment-ready.
 
 ---
@@ -162,6 +165,7 @@ figures/readme/            ← README hero + model chart (scripts/make_readme_he
 figures/archive/           ← legacy Week 4–6 figures, mostly fixture-based (do not cite)
 .github/workflows/         ← CI: pytest on every push
 LICENSE                    ← MIT
+space/                     ← in-browser demo deployed as the HF Space (§10); space/models/ is gitignored
 docs/AUTHOR.md             ← Tejas Sawant
 docs/AI_use.md             ← AI assistance disclosure
 docs/final_official_results.md
@@ -178,7 +182,7 @@ Raw RDD2022 images and `*.pt` weights are **gitignored**. Download data separate
 2. Selection + conf lock on **validation only**.  
 3. Test is **one-shot** after freeze — no shopping.  
 4. Always label numbers as **validation** or **test**.  
-5. Do not invent seed 1–2 / OOD / ONNX results. Combined@800 (0.479), YOLO26n@800 (0.562) and YOLO26n@640 (0.536) exist as **validation-only**, post-freeze follow-ups; none was tested or selected. Do not present YOLO26n as the selected model or quote a test number for it.  
+5. Do not invent seed 1–2 / OOD results, or ONNX numbers beyond §10. Combined@800 (0.479), YOLO26n@800 (0.562) and YOLO26n@640 (0.536) exist as **validation-only**, post-freeze follow-ups; none was tested or selected. Do not present YOLO26n as the selected model or quote a test number for it.  
 6. This portfolio has **no teammate contribution split** — single author attribution.
 
 ---
@@ -264,12 +268,23 @@ python -m pytest -q tests                                  # 29 pass, 2 skip (le
 | Item | Where it lives | Notes |
 |---|---|---|
 | RDD2022 images / labels | Kaggle (training and eval ran there) | `data/` holds only the split CSVs; get the raw data from Figshare (§1) to retrain or re-evaluate locally |
-| Checkpoints (`*.pt`) | Author's machine, at `results/week5_official_outputs/<run>/seed_0/train/weights/` | Present: `yolo11n_800` (selected; `best.pt`), `yolo11n_attention_640`, `combined_800`, `yolo26n_800`, `yolo26n_640`. Missing: `yolo11n_p2_640` and the Week 3/4 baselines (YOLOv8n, YOLO11n @640); recover them from the Kaggle run outputs if needed |
+| Checkpoints (`*.pt`) | Hugging Face Hub [`SawantTej/road-damage-yolo`](https://huggingface.co/SawantTej/road-damage-yolo) (`yolo11n_800`, `yolo26n_800`, `yolo26n_640`, `yolo11n_attention_640`, `yolo11n_p2_attention_800`) and the author's machine, at `results/week5_official_outputs/<run>/seed_0/train/weights/` | Present: `yolo11n_800` (selected; `best.pt`), `yolo11n_attention_640`, `combined_800`, `yolo26n_800`, `yolo26n_640`. Missing: `yolo11n_p2_640` and the Week 3/4 baselines (YOLOv8n, YOLO11n @640); recover them from the Kaggle run outputs if needed |
 | `yolo11n_attention_640_seed0.zip` | Author's machine, `results/week5_official_outputs/yolo11n_attention_640/` | Original Kaggle output bundle (results + weights) |
 | Raw Kaggle session logs | Author's machine, `results/week5_official_outputs/<run>/seed_0/**/kaggle*_log.txt.gz` (gitignored) | Full stdout of the combined_800 and YOLO26n sessions; the metrics are already in each run's `results.csv` / `metrics.json` |
 | Course submission PDFs | Author's machine, `report/course_submission/` (gitignored) | Final report and presentation as submitted for the course |
 
 The demo finds checkpoints under `results/week5_official_outputs/` on its own; with none present it still shows the packaged metrics.
+
+---
+
+## 10. Live demo and published weights
+
+- **Demo:** https://huggingface.co/spaces/SawantTej/road-damage-detection, a *static* Space (`space/`: one `index.html`, 7 RDD2022 test-split example images, 3 ONNX models). The model runs in the visitor's browser with ONNX Runtime Web 1.31.1 (WebAssembly), so photos are never uploaded. Free Hugging Face hosting no longer runs Python (Gradio/Docker) Spaces, so the demo is static by design.
+- **Models in the demo:** YOLO11n @800 (selected, default), YOLO26n @800 and YOLO26n @640, exported by `scripts/export_onnx.py` with NMS built in: output `[1, 1000, 6]` (x1, y1, x2, y2, score, class), scores ≥ 0.05, so the confidence slider only re-filters and never re-runs the model.
+- **Verified 2026-12-20:** in headless Chrome against the live site, all 21 runs (3 models × 7 examples) match Python ONNX Runtime on count and class, with scores within 0.03 (two near-tied scores swap order once). Python ONNX matches the PyTorch checkpoints exactly. Uploads, non-square images, phone width, dark mode and unreadable files were checked too.
+- **Gotcha:** export YOLO26n with Ultralytics **8.4.244** (its training version). 8.4.219 from `requirements-lock.txt` exports a YOLO26n graph whose scores do not match the checkpoint.
+- **Weights:** https://huggingface.co/SawantTej/road-damage-yolo holds the `.pt` checkpoints, the three `.onnx` files and a model card (AGPL-3.0, because the weights come from Ultralytics).
+- **Updating the demo:** `hf upload SawantTej/road-damage-detection space . --repo-type space`. Example images are served from the HF file CDN, so `index.html` loads them with `crossOrigin = "anonymous"`; without it the canvas is tainted and inference fails.
 
 ---
 

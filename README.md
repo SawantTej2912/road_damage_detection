@@ -2,6 +2,8 @@
 
 [![tests](https://github.com/SawantTej2912/road_damage_detection/actions/workflows/tests.yml/badge.svg)](https://github.com/SawantTej2912/road_damage_detection/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Live demo](https://img.shields.io/badge/live%20demo-Hugging%20Face-ffcc4d)](https://huggingface.co/spaces/SawantTej/road-damage-detection)
+[![Weights](https://img.shields.io/badge/weights-Hugging%20Face-ffcc4d)](https://huggingface.co/SawantTej/road-damage-yolo)
 
 Detect cracks and potholes on the official **RDD2022** dataset using small YOLO detectors, with a strict **validation-only** model selection rule and a **one-shot frozen test** evaluation.
 
@@ -9,8 +11,10 @@ Detect cracks and potholes on the official **RDD2022** dataset using small YOLO 
 
 <sub>Selected model (YOLO11n @800) on held-out **test** images it never saw during training or selection. Boxes shown at confidence ≥ 0.25 for readability (metrics use the validation-locked 0.05). Images: RDD2022, CC BY 4.0.</sub>
 
+**▶ [Try it live](https://huggingface.co/spaces/SawantTej/road-damage-detection)**: upload a road photo or pick an example. The model runs in your browser with ONNX Runtime Web (about 230 ms per image for YOLO11n @800 on a laptop CPU), so photos never leave your device.
+
 **Author:** Tejas Sawant  
-**Stack:** Python, PyTorch, Ultralytics YOLO, Streamlit, Kaggle T4
+**Stack:** Python, PyTorch, Ultralytics YOLO, ONNX Runtime Web, Streamlit, Kaggle T4
 
 ---
 
@@ -24,6 +28,7 @@ Detect cracks and potholes on the official **RDD2022** dataset using small YOLO 
 | Confidence (locked on val) | **0.05** |
 | Params / GFLOPs | 2.61M / 6.57 |
 | T4 GPU latency (frozen eval) | **9.91 ms** |
+| In-browser latency (ONNX, WebAssembly, 1 thread, Apple M4) | ~230 ms |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="figures/readme/model_comparison_dark.png">
@@ -84,7 +89,8 @@ python -m pytest -q tests
 | `src/`, `scripts/`, `configs/` | Dataset conversion and split, training, frozen evaluation |
 | `kaggle/` | Kaggle T4 training scripts for the follow-up runs |
 | `results/week5_official_outputs/` | Per-run metrics, curves and READMEs (weights are not committed) |
-| `dashboard/`, `run_demo.sh` | Streamlit demo |
+| `space/` | In-browser demo (static Hugging Face Space); models via `scripts/export_onnx.py` |
+| `dashboard/`, `run_demo.sh` | Local Streamlit dashboard |
 | `report/`, `presentation/` | LaTeX report and slide deck with official figures |
 | `docs/` | Protocols, dataset card, decisions; `docs/archive/` holds week-by-week working notes |
 
@@ -99,7 +105,7 @@ More detail: `CONTEXT.md` (full story), `docs/final_official_results.md`, `docs/
 3. Lock confidence on validation (0.05).
 4. Evaluate the internal **test** split once — no test-driven tuning.
 
-Limitations called out in the report: single seed, shortened epoch budget vs. an earlier 100-epoch plan, no country-held-out OOD protocol, no bootstrap CIs / CPU-ONNX latency, not a deployment-ready system.
+Limitations called out in the report: single seed, shortened epoch budget vs. an earlier 100-epoch plan, no country-held-out OOD protocol, no bootstrap CIs, no CPU/ONNX benchmark beyond the browser demo timing, not a deployment-ready system.
 
 ---
 
