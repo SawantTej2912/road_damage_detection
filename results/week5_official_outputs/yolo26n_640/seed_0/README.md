@@ -18,7 +18,7 @@ Per-class AP@0.5 (validation): D00 0.534 · D10 0.510 · D20 0.661 · D40 0.437.
   - Batch 16 (no OOM), 50 epochs, seed 0, patience 30, AMP, same augmentation and LR settings.
   - `optimizer=auto` resolved to MuSGD (lr 0.01), as in every other Week 5 and follow-up run.
 - Config: `configs/followup_yolo26n_640.yaml`. Runner: `kaggle/rdd2022-followup-yolo26n-640.py`.
-- One Kaggle Tesla T4 session on a teammate's GPU quota (prathmesh0550), 2026-12-17.
+- One Kaggle Tesla T4 session, 2026-12-17.
   - Training took 5.6 h (`training_duration_sec`); the whole session took 5.8 h.
   - Early stopping never triggered; the best epoch is the last (50).
 - Software: Ultralytics 8.4.244, torch 2.11.0+cu130.

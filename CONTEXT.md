@@ -194,7 +194,7 @@ The `combined_800` run (P2 + attention @ 800, seed 0, 50 epochs, T4) was cancell
 **Reading:** combining the two architecture changes that each lost at 640 did not recover accuracy at 800 px. It scored 0.055 below YOLO11n@800 and 0.045 below the 640 control, with about 2.2× the GFLOPs and 2.4× the latency. The single-factor answer stands: resolution helps; P2 and attention do not, alone or together.
 
 **Disclose with the number:**
-- Trained in three resumed Kaggle sessions (one on a teammate's GPU quota), about 23.6 h in total.
+- Trained in three resumed Kaggle T4 sessions, about 23.6 h in total.
 - Physical batch 4, because Ultralytics auto-halved it after an epoch-1 OOM. Other runs used 16; all accumulate to an effective batch of 64.
 - Per-class AP not logged; Ultralytics 8.4.240 vs 8.4.234.
 
@@ -219,7 +219,7 @@ Same recipe as the selected YOLO11n@800 (800 px, batch 16, 50 epochs, seed 0, op
 
 **Disclose with the number:**
 - Seed 0 only; validation only. No test number exists for YOLO26n, and the official course result stays YOLO11n@800 (test 0.530).
-- Ultralytics 8.4.244 (selected run: 8.4.234). Trained on a teammate's Kaggle GPU quota.
+- Ultralytics 8.4.244 (selected run: 8.4.234). Trained on a Kaggle T4.
 - It gained only 0.005 over its last 10 epochs (other runs gained 0.010–0.014), so longer training is likely to help less than it would for YOLO11n.
 
 Provenance: `results/week5_official_outputs/yolo26n_800/seed_0/README.md`.

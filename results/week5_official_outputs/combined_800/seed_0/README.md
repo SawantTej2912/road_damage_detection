@@ -16,11 +16,11 @@ Portfolio follow-up run, trained after the course selection and frozen test. It 
   - Ultralytics resume restores weights, optimizer, LR schedule and epoch counter.
   - `train/results.csv` has exactly one row per epoch.
 
-| Session | Kaggle account | Epochs | Stop | Val mAP@0.5 at end |
+| Session | Hardware | Epochs | Stop | Val mAP@0.5 at end |
 |---|---|---|---|---:|
-| 1 | tejassawant291201 | 1–22 | session time budget | 0.408 |
-| 2 | prathmesh0550 (teammate's GPU quota) | 23–33 | session time budget | 0.454 |
-| 3 | prathmesh0550 | 34–50 | completed | 0.479 |
+| 1 | Kaggle T4 | 1–22 | session time budget | 0.408 |
+| 2 | Kaggle T4 | 23–33 | session time budget | 0.454 |
+| 3 | Kaggle T4 | 34–50 | completed | 0.479 |
 
 - Total training time: about **23.6 h** (10.64 + 5.11 + 7.87 h, from each session's `results.csv`). The `training_duration_sec` field in `metrics.json` (7.91 h) covers the last session only.
 - Each session's `RUN_STATUS.json` and `results.csv` are in `sessions/`. Checkpoints (`*.pt`) and raw Kaggle logs stay local.
